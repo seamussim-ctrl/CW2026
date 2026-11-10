@@ -188,7 +188,7 @@ public class GameController {
     static CoinType chooseCoinType(int roll, boolean obstaclesOnBoard) {
         if (roll == 1) {
             return CoinType.GOLD;
-        } else if (roll == 1) {
+        } else if (roll == 2) {
             return CoinType.RAINBOW;
         } else if (roll == 3) {
             return CoinType.BLUE;
