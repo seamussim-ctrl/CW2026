@@ -122,15 +122,24 @@ public class GameController {
         }
     }
 
-    private boolean valKey(KeyCode key) {
-        if (!key.isArrowKey()) return false;
-        else {
-            if (key.equals(KeyCode.LEFT)) if (!this.key.equals(KeyCode.RIGHT)) return true;
-            if (key.equals(KeyCode.RIGHT)) if (!this.key.equals(KeyCode.LEFT)) return true;
-            if (key.equals(KeyCode.DOWN)) if (!this.key.equals(KeyCode.DOWN)) return true;
-            if (key.equals(KeyCode.UP)) return !this.key.equals(KeyCode.DOWN);
-            return false;
-        }
+    private boolean valKey(KeyCode pressed) {
+        return isValidTurn(pressed, key);
+    }
+
+    /**
+     * Checks whether a key press may change the snake's direction.
+     *
+     * @param pressed the key that was pressed
+     * @param current the direction the snake is currently moving in
+     * @return true if {@code pressed} is an arrow key that does not reverse the snake
+     */
+    static boolean isValidTurn(KeyCode pressed, KeyCode current) {
+        if (!pressed.isArrowKey()) return false;
+        if (pressed.equals(KeyCode.LEFT)) return !current.equals(KeyCode.RIGHT);
+        if (pressed.equals(KeyCode.RIGHT)) return !current.equals(KeyCode.LEFT);
+        if (pressed.equals(KeyCode.DOWN)) return !current.equals(KeyCode.DOWN);
+        if (pressed.equals(KeyCode.UP)) return !current.equals(KeyCode.DOWN);
+        return false;
     }
 
     private void reset() {
