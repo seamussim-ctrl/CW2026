@@ -85,7 +85,7 @@ public class Snake {
                 break;
         }
 
-        if (body.size() > 4 && hitSelf() && !body.get(0).equals(head)) {
+        if (hitSelf() && !body.get(0).equals(head)) {
             dead = true;
         }
     }
