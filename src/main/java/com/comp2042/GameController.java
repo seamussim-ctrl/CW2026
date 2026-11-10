@@ -137,7 +137,7 @@ public class GameController {
         if (!pressed.isArrowKey()) return false;
         if (pressed.equals(KeyCode.LEFT)) return !current.equals(KeyCode.RIGHT);
         if (pressed.equals(KeyCode.RIGHT)) return !current.equals(KeyCode.LEFT);
-        if (pressed.equals(KeyCode.DOWN)) return !current.equals(KeyCode.DOWN);
+        if (pressed.equals(KeyCode.DOWN)) return !current.equals(KeyCode.UP);
         if (pressed.equals(KeyCode.UP)) return !current.equals(KeyCode.DOWN);
         return false;
     }
