@@ -6,7 +6,7 @@ import javafx.application.Platform;
  * Starts the JavaFX toolkit once per test run. {@link Snake} and {@link Coin} create
  * JavaFX images when they are built, and that needs the toolkit running.
  */
-final class FxToolkit {
+public final class FxToolkit {
 
     private static boolean started = false;
 
@@ -14,7 +14,7 @@ final class FxToolkit {
     }
 
     /** Starts the toolkit if it is not running yet; safe to call from every test class. */
-    static synchronized void start() {
+    public static synchronized void start() {
         if (started) {
             return;
         }
