@@ -1,7 +1,7 @@
 package com.comp2042.view;
 
-import com.comp2042.controller.GameController;
 import com.comp2042.controller.MainMenuController;
+import com.comp2042.model.Direction;
 import com.comp2042.model.Game;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
@@ -13,7 +13,6 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
-import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Screen;
@@ -203,16 +202,27 @@ public class GameView {
         gc.drawImage(rotatedImage, cellOrigin(point.x, game.getMultiplier(), fullScale), cellOrigin(point.y, game.getMultiplier(), fullScale), spriteSize(game.getMultiplier(), fullScale), spriteSize(game.getMultiplier(), fullScale));
     }
 
-    public void turnDir(Snake snek) {
-        if ((GameController.lastKey == KeyCode.LEFT && GameController.key == KeyCode.UP) || (GameController.lastKey == KeyCode.DOWN && GameController.key == KeyCode.RIGHT)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 2;
-        } else if ((GameController.lastKey == KeyCode.LEFT && GameController.key == KeyCode.DOWN) || (GameController.lastKey == KeyCode.UP && GameController.key == KeyCode.RIGHT)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 3;
-        } else if ((GameController.lastKey == KeyCode.RIGHT && GameController.key == KeyCode.UP) || (GameController.lastKey == KeyCode.DOWN && GameController.key == KeyCode.LEFT)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 1;
-        } else if ((GameController.lastKey == KeyCode.UP && GameController.key == KeyCode.LEFT) || (GameController.lastKey == KeyCode.RIGHT && GameController.key == KeyCode.DOWN)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 4;
-        } else turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 0;
+    /**
+     * Remembers that the snake turns at its head's cell, so that cell is drawn as a bend.
+     *
+     * @param snek     the snake
+     * @param previous the direction before the turn
+     * @param current  the direction after the turn
+     */
+    public void turnDir(Snake snek, Direction previous, Direction current) {
+        int turn;
+        if ((previous == Direction.LEFT && current == Direction.UP) || (previous == Direction.DOWN && current == Direction.RIGHT)) {
+            turn = 2;
+        } else if ((previous == Direction.LEFT && current == Direction.DOWN) || (previous == Direction.UP && current == Direction.RIGHT)) {
+            turn = 3;
+        } else if ((previous == Direction.RIGHT && current == Direction.UP) || (previous == Direction.DOWN && current == Direction.LEFT)) {
+            turn = 1;
+        } else if ((previous == Direction.UP && current == Direction.LEFT) || (previous == Direction.RIGHT && current == Direction.DOWN)) {
+            turn = 4;
+        } else {
+            turn = 0;
+        }
+        turnArray[snek.getHead().x][snek.getHead().y] = turn;
     }
 
     /**
