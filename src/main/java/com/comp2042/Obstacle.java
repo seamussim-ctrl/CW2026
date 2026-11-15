@@ -34,11 +34,17 @@ public class Obstacle {
         if (obstacles.size() > 50) {
             return;
         }
+        // never ask for more obstacles than there are free cells, or the loop below never ends
+        int head = 1, coinCell = 1;
+        int freeCells = x * y - snek.getBody().size() - head - coinCell - obstacles.size();
+        amount = Math.min(amount, freeCells);
+
         Point p;
         for (int i=0; i<amount; i++) {
             do {
-                p = new Point(rnd.nextInt(x) + 1, rnd.nextInt(y));
-            } while (coin.getPos().equals(p) || snek.getBody().contains(p) || snek.getHead().equals(p));
+                p = new Point(rnd.nextInt(x), rnd.nextInt(y));
+            } while (coin.getPos().equals(p) || snek.getBody().contains(p) || snek.getHead().equals(p)
+                    || obstacles.contains(p));
             obstacles.add(p);
         }
     }
