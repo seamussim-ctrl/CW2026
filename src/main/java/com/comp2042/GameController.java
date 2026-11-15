@@ -41,6 +41,9 @@ public class GameController {
         this.stage = stage;
 
         this.obstacle = obstacle;
+        // key and lastKey are static, so a new game must not inherit the last game's direction
+        key = KeyCode.LEFT;
+        lastKey = KeyCode.LEFT;
         animation.setCycleCount(Animation.INDEFINITE);
         animation.setRate(game.getSpeed());
     }
@@ -116,6 +119,8 @@ public class GameController {
         }
 
         if (event.getCode().equals(KeyCode.ESCAPE)) {
+            // stop this game's loop, otherwise it keeps ticking behind the menu
+            animation.stop();
             MainMenuController mainMenuController = new MainMenuController();
             mainMenuController.getViewManager().getPrimaryStage().show();
             mainMenuController.getViewManager().getGameStage().close();
@@ -154,6 +159,7 @@ public class GameController {
 
         animation.setRate(game.getSpeed());
         key = KeyCode.LEFT;
+        lastKey = KeyCode.LEFT;
         keyPressed = false;
         game.resetScore();
         obstacle.reset();
