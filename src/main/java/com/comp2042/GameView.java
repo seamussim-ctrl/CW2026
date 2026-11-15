@@ -185,6 +185,26 @@ public class GameView {
         } else turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 0;
     }
 
+    /**
+     * Forgets every remembered turn, so no turn sprite is drawn until the snake turns again.
+     */
+    public void clearTurns() {
+        for (int[] column : turnArray) {
+            java.util.Arrays.fill(column, 0);
+        }
+    }
+
+    /**
+     * Tells whether a turn sprite is remembered for a cell.
+     *
+     * @param x cell column
+     * @param y cell row
+     * @return true if the body part in that cell is drawn as a turn
+     */
+    boolean hasTurnAt(int x, int y) {
+        return turnArray[x][y] != 0;
+    }
+
     public void gameOver(Snake snek) {
         if (snek.getDead() && !gameOverVis) {
             gameOverVis = true;

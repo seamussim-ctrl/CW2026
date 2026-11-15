@@ -83,4 +83,19 @@ class GameTest {
         game.incScore();
         assertTrue(game.gameWon());
     }
+
+    @Test
+    void resetRestoresTheWinningScoreLoweredByObstacles() {
+        // 3x3 board: 7 coins to win. Obstacles lower it, a reset (TAB) must bring it back.
+        Game game = new Game(3, 3, true, 'N');
+        game.decMaxScore(2);
+        game.resetScore();
+        for (int i = 0; i < 6; i++) {
+            game.incScore();
+        }
+        assertFalse(game.gameWon());
+
+        game.incScore();
+        assertTrue(game.gameWon());
+    }
 }
