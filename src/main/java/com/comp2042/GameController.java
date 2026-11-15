@@ -172,23 +172,55 @@ public class GameController {
         game.addPoints(coin.getPoints());
     }
 
+    /** The kinds of coin that can spawn. */
+    enum CoinType { RED, GOLD, RAINBOW, BLUE, SILVER }
+
+    /** Number of equally likely rolls the power-up coin choice is made from. */
+    static final int COIN_ROLLS = 12;
+
+    /**
+     * Chooses which coin to spawn from a random roll.
+     *
+     * @param roll               a roll in the range 0 to {@link #COIN_ROLLS} - 1
+     * @param obstaclesOnBoard   true if obstacles are already on the board (no second silver coin then)
+     * @return the type of coin to spawn
+     */
+    static CoinType chooseCoinType(int roll, boolean obstaclesOnBoard) {
+        if (roll == 1) {
+            return CoinType.GOLD;
+        } else if (roll == 2) {
+            return CoinType.RAINBOW;
+        } else if (roll == 3) {
+            return CoinType.BLUE;
+        } else if (roll == 4 && !obstaclesOnBoard) {
+            return CoinType.SILVER;
+        }
+        return CoinType.RED;
+    }
+
     private void newCoin() {
+        CoinType type = CoinType.RED;
         if (game.isPowerUp()) {
-            Random rnd = new Random();
-            int ran = rnd.nextInt(12);
-            if (ran == 1) {
-                coin = new GoldCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 1) {
-                coin = new RainbowCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 3) {
-                coin = new BlueCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 4 && obstacle.getObstacles().size() == 0) {
-                coin = new SilverCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else {
-                coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
-            }
-        } else {
-            coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
+            int roll = new Random().nextInt(COIN_ROLLS);
+            type = chooseCoinType(roll, !obstacle.getObstacles().isEmpty());
+        }
+        int w = game.getWidth();
+        int h = game.getHeight();
+        switch (type) {
+            case GOLD:
+                coin = new GoldCoin(w, h, snek, obstacle);
+                break;
+            case RAINBOW:
+                coin = new RainbowCoin(w, h, snek, obstacle);
+                break;
+            case BLUE:
+                coin = new BlueCoin(w, h, snek, obstacle);
+                break;
+            case SILVER:
+                coin = new SilverCoin(w, h, snek, obstacle);
+                break;
+            default:
+                coin = new Coin(w, h, snek, obstacle);
         }
     }
 }
