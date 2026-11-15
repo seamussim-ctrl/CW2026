@@ -24,6 +24,8 @@ public class Game {
         } else if (difficulty == 'H') {
             speed = 13;
             noBorder = false;
+        } else {
+            throw new IllegalArgumentException("Unknown difficulty '" + difficulty + "', expected 'E', 'N' or 'H'");
         }
         this.powerUp = powerUp;
         width = x;
