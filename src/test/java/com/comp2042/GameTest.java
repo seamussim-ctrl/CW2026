@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -97,5 +98,17 @@ class GameTest {
 
         game.incScore();
         assertTrue(game.gameWon());
+    }
+
+    /** Bug B11: an unknown difficulty left the speed at 0, so the game never moved. */
+    @Test
+    void unknownDifficultyIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> new Game(20, 20, true, 'X'));
+    }
+
+    @Test
+    void lowerCaseDifficultyIsRejected() {
+        // only 'E', 'N' and 'H' are difficulties; 'n' is a different char
+        assertThrows(IllegalArgumentException.class, () -> new Game(20, 20, true, 'n'));
     }
 }
