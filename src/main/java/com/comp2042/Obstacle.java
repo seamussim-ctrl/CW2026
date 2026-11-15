@@ -11,17 +11,29 @@ public class Obstacle {
     private ArrayList<Point> obstacles = new ArrayList<>();
     private int x;
     private int y;
+    private final Random rnd;
 
     public Obstacle(int x, int y) {
+       this(x, y, new Random());
+    }
+
+    /**
+     * Creates the obstacle set for a board, using the given random generator to place them.
+     *
+     * @param x   board width in cells
+     * @param y   board height in cells
+     * @param rnd random generator (tests pass a seeded one so results repeat)
+     */
+    Obstacle(int x, int y, Random rnd) {
        this.x = x;
        this.y = y;
+       this.rnd = rnd;
     }
 
     public void newObstacles(Snake snek, Coin coin, int amount) {
         if (obstacles.size() > 50) {
             return;
         }
-        Random rnd = new Random();
         Point p;
         for (int i=0; i<amount; i++) {
             do {
