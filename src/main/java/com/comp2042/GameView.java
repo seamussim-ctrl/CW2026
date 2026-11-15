@@ -189,6 +189,9 @@ public class GameView {
      * Forgets every remembered turn, so no turn sprite is drawn until the snake turns again.
      */
     public void clearTurns() {
+        for (int[] column : turnArray) {
+            java.util.Arrays.fill(column, 0);
+        }
     }
 
     /**

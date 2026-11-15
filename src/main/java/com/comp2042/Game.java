@@ -57,9 +57,14 @@ public class Game {
         return height;
     }
 
+    /**
+     * Starts the score again for a new round: no coins eaten, no points, and the winning
+     * score back to a full empty board (obstacles from the last round are gone).
+     */
     public void resetScore() {
         score = 0;
         scorePoints = 0;
+        maxScore = width * height - 2;
     }
 
     public Color getColor() {
