@@ -124,12 +124,35 @@ public class GameView {
         drawHead(snek);
     }
 
+    /**
+     * Where a cell starts on the canvas, in pixels.
+     *
+     * @param cell       the cell's column (or row)
+     * @param multiplier cell size in pixels at normal scale
+     * @param scale      the fullscreen scale (1 when windowed)
+     * @return the pixel position of the cell's left (or top) edge
+     */
+    static double cellOrigin(int cell, double multiplier, double scale) {
+        return cell * multiplier * scale;
+    }
+
+    /**
+     * How big a snake sprite is drawn, in pixels.
+     *
+     * @param multiplier cell size in pixels at normal scale
+     * @param scale      the fullscreen scale (1 when windowed)
+     * @return the sprite's width and height
+     */
+    static double spriteSize(double multiplier, double scale) {
+        return multiplier * scale * scale;
+    }
+
     private void drawHead(Snake snek) {
         snek.getImageViewHead().setRotate(snek.getSnakeDir());
         SnapshotParameters params = new SnapshotParameters();
         params.setFill(Color.TRANSPARENT);
         Image rotatedImage = snek.getImageViewHead().snapshot(params, null);
-        gc.drawImage(rotatedImage, (snek.getHead().x * game.getMultiplier()) * fullScale, (snek.getHead().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale * fullScale, game.getMultiplier() * fullScale * fullScale);
+        gc.drawImage(rotatedImage, cellOrigin(snek.getHead().x, game.getMultiplier(), fullScale), cellOrigin(snek.getHead().y, game.getMultiplier(), fullScale), spriteSize(game.getMultiplier(), fullScale), spriteSize(game.getMultiplier(), fullScale));
     }
 
     private void drawBody(Snake snek, Point point, int index) {
@@ -170,7 +193,7 @@ public class GameView {
             turnArray[(int) snek.getBody().get(0).getX()][(int) snek.getBody().get(0).getY()] = 0;
         }
 
-        gc.drawImage(rotatedImage, (point.x * game.getMultiplier()) * fullScale, (point.y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale * fullScale, game.getMultiplier() * fullScale * fullScale);
+        gc.drawImage(rotatedImage, cellOrigin(point.x, game.getMultiplier(), fullScale), cellOrigin(point.y, game.getMultiplier(), fullScale), spriteSize(game.getMultiplier(), fullScale), spriteSize(game.getMultiplier(), fullScale));
     }
 
     public void turnDir(Snake snek) {
