@@ -104,14 +104,14 @@ public class GameController {
             gameView.scoreLabel.setText("Score: " + game.getScorePoints());
         }
 
-        if (event.getCode().equals(KeyCode.PLUS)) {
+        if (isZoomInKey(event.getCode())) {
             gameView.scaleToFullscreen(true, stage, obstacle, snek, coin);
             gameView.gameOverLabel.setStyle("-fx-font-size: 50;");
             gameView.gameWonLabel.setStyle("-fx-font-size: 50;");
             gameView.scoreLabel.setStyle("-fx-font-size: 35;");
         }
 
-        if (event.getCode().equals(KeyCode.MINUS)) {
+        if (isZoomOutKey(event.getCode())) {
             gameView.scaleToFullscreen(false, stage, obstacle, snek, coin);
             gameView.gameOverLabel.setStyle("-fx-font-size: 15;");
             gameView.gameWonLabel.setStyle("-fx-font-size: 15;");
@@ -125,6 +125,26 @@ public class GameController {
             mainMenuController.getViewManager().getPrimaryStage().show();
             mainMenuController.getViewManager().getGameStage().close();
         }
+    }
+
+    /**
+     * Checks whether a key switches to fullscreen.
+     *
+     * @param code the key that was pressed
+     * @return true for the fullscreen ("+") key
+     */
+    static boolean isZoomInKey(KeyCode code) {
+        return code == KeyCode.PLUS;
+    }
+
+    /**
+     * Checks whether a key switches back to the normal window.
+     *
+     * @param code the key that was pressed
+     * @return true for the windowed ("-") key
+     */
+    static boolean isZoomOutKey(KeyCode code) {
+        return code == KeyCode.MINUS;
     }
 
     private boolean valKey(KeyCode pressed) {
