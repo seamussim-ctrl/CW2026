@@ -1,5 +1,6 @@
 package com.comp2042.controller;
 
+import com.comp2042.model.Direction;
 import com.comp2042.model.Game;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
@@ -32,8 +33,10 @@ public class GameController {
     private String coinSoundPath = "resources/views/res/coinSound.wav";
     private Obstacle obstacle;
 
-    public static KeyCode key = KeyCode.LEFT;
-    public static KeyCode lastKey = KeyCode.LEFT;
+    /** The direction the snake moves in on the next tick. One per game, so a new game cannot inherit it (B8). */
+    private Direction direction = Direction.LEFT;
+    /** The direction before the last turn, used to pick the turn sprite. */
+    private Direction previousDirection = Direction.LEFT;
     private boolean keyPressed = false;
 
     private int legacyScoreMultiplier = 2;
@@ -51,9 +54,6 @@ public class GameController {
         this.stage = stage;
 
         this.obstacle = obstacle;
-        // key and lastKey are static, so a new game must not inherit the last game's direction
-        key = KeyCode.LEFT;
-        lastKey = KeyCode.LEFT;
         animation.setCycleCount(Animation.INDEFINITE);
         animation.setRate(game.getSpeed());
     }
@@ -63,15 +63,7 @@ public class GameController {
             return;
         } else {
 
-            if (key.equals(KeyCode.LEFT)) {
-                snek.move('L');
-            } else if (key.equals(KeyCode.RIGHT)) {
-                snek.move('R');
-            } else if (key.equals(KeyCode.UP)) {
-                snek.move('U');
-            } else if (key.equals(KeyCode.DOWN)) {
-                snek.move('D');
-            }
+            snek.move(direction);
 
             if (!snek.getDead() && snek.ateCoin(coin)) {
                 powerCoin();
@@ -98,11 +90,12 @@ public class GameController {
     public void handle(KeyEvent event) {
         if (event.getCode().isArrowKey()) animation.play();
 
-        if (valKey(event.getCode()) && !keyPressed) {
-            lastKey = key;
-            key = event.getCode();
+        Direction pressed = directionFor(event.getCode());
+        if (pressed != null && direction.canTurnTo(pressed) && !keyPressed) {
+            previousDirection = direction;
+            direction = pressed;
             keyPressed = true;
-            gameView.turnDir(snek);
+            gameView.turnDir(snek, previousDirection, direction);
         }
 
         if (event.getCode().equals(KeyCode.P)) {
@@ -157,24 +150,30 @@ public class GameController {
         return code == KeyCode.MINUS || code == KeyCode.SUBTRACT;
     }
 
-    private boolean valKey(KeyCode pressed) {
-        return isValidTurn(pressed, key);
+    /**
+     * Maps a key to the direction it steers the snake in.
+     *
+     * @param code the key that was pressed
+     * @return the direction for an arrow key, or null for any other key
+     */
+    static Direction directionFor(KeyCode code) {
+        switch (code) {
+            case UP:
+                return Direction.UP;
+            case DOWN:
+                return Direction.DOWN;
+            case LEFT:
+                return Direction.LEFT;
+            case RIGHT:
+                return Direction.RIGHT;
+            default:
+                return null;
+        }
     }
 
-    /**
-     * Checks whether a key press may change the snake's direction.
-     *
-     * @param pressed the key that was pressed
-     * @param current the direction the snake is currently moving in
-     * @return true if {@code pressed} is an arrow key that does not reverse the snake
-     */
-    static boolean isValidTurn(KeyCode pressed, KeyCode current) {
-        if (!pressed.isArrowKey()) return false;
-        if (pressed.equals(KeyCode.LEFT)) return !current.equals(KeyCode.RIGHT);
-        if (pressed.equals(KeyCode.RIGHT)) return !current.equals(KeyCode.LEFT);
-        if (pressed.equals(KeyCode.DOWN)) return !current.equals(KeyCode.UP);
-        if (pressed.equals(KeyCode.UP)) return !current.equals(KeyCode.DOWN);
-        return false;
+    /** @return the direction the snake will move in on the next tick */
+    Direction getDirection() {
+        return direction;
     }
 
     private void reset() {
@@ -188,8 +187,8 @@ public class GameController {
         int unusedObstacleCount = new Random().nextInt(game.getWidth() * game.getHeight() / 20) + 3;
 
         animation.setRate(game.getSpeed());
-        key = KeyCode.LEFT;
-        lastKey = KeyCode.LEFT;
+        direction = Direction.LEFT;
+        previousDirection = Direction.LEFT;
         keyPressed = false;
         game.resetScore();
         obstacle.reset();

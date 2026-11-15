@@ -28,7 +28,7 @@ public class Snake {
     private ImageView imageTurn = new ImageView(imgInputTurn);
     private Image imgInputTail = new Image("resources/views/res/snaketail.png");
     private ImageView imageTail = new ImageView(imgInputTail);
-    private int snakeDir = 270;
+    private int snakeDir = Direction.LEFT.degrees();
 
     public Snake(int x, int y, boolean noBorder, Obstacle obstacle) {
         this.obstacle = obstacle;
@@ -44,29 +44,13 @@ public class Snake {
      * either wraps to the opposite edge (Easy mode or a blue coin) or the snake dies at the wall.
      * Only after the head's final cell is known is it checked against the obstacles.
      *
-     * @param dir 'U', 'D', 'L' or 'R'
+     * @param dir the direction to step in
      */
-    public void move(char dir) {
+    public void move(Direction dir) {
         Point previous = new Point(head);
         body.add(new Point(head));
-        switch (dir) {
-            case 'U':
-                snakeDir = 0;
-                head.translate(0, -1);
-                break;
-            case 'D':
-                snakeDir = 180;
-                head.translate(0, 1);
-                break;
-            case 'L':
-                snakeDir = 270;
-                head.translate(-1, 0);
-                break;
-            case 'R':
-                snakeDir = 90;
-                head.translate(1, 0);
-                break;
-        }
+        snakeDir = dir.degrees();
+        head.translate(dir.dx(), dir.dy());
 
         if (borderControl()) {
             if (ignoreBorders || noBorder) {

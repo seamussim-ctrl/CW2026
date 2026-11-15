@@ -42,7 +42,7 @@ class SnakeTest {
     }
 
     /** Moves one cell like a game tick does. With {@code grow} the snake eats a coin there. */
-    private void step(Snake snake, char dir, boolean grow) {
+    private void step(Snake snake, Direction dir, boolean grow) {
         snake.move(dir);
         Point eaten = grow ? snake.getHead() : new Point(-5, -5);
         snake.ateCoin(coinAt(snake, eaten));
@@ -51,7 +51,7 @@ class SnakeTest {
     private Snake snakeOfLength(int length) {
         Snake snake = new Snake(20, 20, false, obstacle);
         for (int i = 2; i < length; i++) {
-            step(snake, 'L', true);
+            step(snake, Direction.LEFT, true);
         }
         return snake;
     }
@@ -59,7 +59,7 @@ class SnakeTest {
     @Test
     void movingLeftShiftsTheWholeSnake() {
         Snake snake = snakeOfLength(2);
-        step(snake, 'L', false);
+        step(snake, Direction.LEFT, false);
         assertEquals(new Point(9, 10), snake.getHead());
         assertEquals(1, snake.getBody().size());
         assertEquals(new Point(10, 10), snake.getBody().get(0));
@@ -69,7 +69,7 @@ class SnakeTest {
     @Test
     void eatingACoinGrowsTheSnake() {
         Snake snake = snakeOfLength(2);
-        step(snake, 'L', true);
+        step(snake, Direction.LEFT, true);
         assertEquals(2, snake.getBody().size());
     }
 
@@ -77,7 +77,7 @@ class SnakeTest {
     void shortSnakeDiesWhenItRunsIntoItsOwnBody() {
         // length 3: head (9,10), body (11,10) (10,10). Turning back puts the head on (10,10).
         Snake snake = snakeOfLength(3);
-        step(snake, 'R', false);
+        step(snake, Direction.RIGHT, false);
         assertTrue(snake.getDead());
     }
 
@@ -85,9 +85,9 @@ class SnakeTest {
     void longSnakeDiesWhenItRunsIntoItsOwnBody() {
         // length 5 doing a tight loop: left, up, right, then down into its own body.
         Snake snake = snakeOfLength(5);
-        step(snake, 'U', false);
-        step(snake, 'R', false);
-        step(snake, 'D', false);
+        step(snake, Direction.UP, false);
+        step(snake, Direction.RIGHT, false);
+        step(snake, Direction.DOWN, false);
         assertTrue(snake.getDead());
     }
 
@@ -95,9 +95,9 @@ class SnakeTest {
     void snakeMayMoveIntoTheCellItsTailIsLeaving() {
         // length 4 going round a 2x2 square: the head enters the cell the tail leaves this tick.
         Snake snake = snakeOfLength(4);
-        step(snake, 'U', false);
-        step(snake, 'R', false);
-        step(snake, 'D', false);
+        step(snake, Direction.UP, false);
+        step(snake, Direction.RIGHT, false);
+        step(snake, Direction.DOWN, false);
         assertFalse(snake.getDead());
     }
 
@@ -105,12 +105,12 @@ class SnakeTest {
     void snakeDiesAtTheWallWhenWallsAreOn() {
         Snake snake = snakeOfLength(2);
         for (int i = 0; i < 10; i++) {
-            step(snake, 'L', false);
+            step(snake, Direction.LEFT, false);
         }
         assertFalse(snake.getDead());
         assertEquals(new Point(0, 10), snake.getHead());
 
-        step(snake, 'L', false);
+        step(snake, Direction.LEFT, false);
         assertTrue(snake.getDead());
     }
 
@@ -118,7 +118,7 @@ class SnakeTest {
     void snakeWrapsToTheOtherSideWithoutWalls() {
         Snake snake = new Snake(20, 20, true, obstacle);
         for (int i = 0; i < 11; i++) {
-            step(snake, 'L', false);
+            step(snake, Direction.LEFT, false);
         }
         assertFalse(snake.getDead());
         assertEquals(new Point(19, 10), snake.getHead());
@@ -129,10 +129,10 @@ class SnakeTest {
         // Easy mode (no walls): from (0,10) moving left wraps to (19,10), where an obstacle is.
         Snake snake = new Snake(20, 20, true, obstacle);
         for (int i = 0; i < 10; i++) {
-            step(snake, 'L', false);
+            step(snake, Direction.LEFT, false);
         }
         obstacle.getObstacles().add(new Point(19, 10));
-        step(snake, 'L', false);
+        step(snake, Direction.LEFT, false);
         assertTrue(snake.getDead());
     }
 
@@ -142,11 +142,11 @@ class SnakeTest {
         Snake snake = snakeOfLength(2);
         snake.ignoreBorders(true);
         for (int i = 0; i < 10; i++) {
-            step(snake, 'U', false);
+            step(snake, Direction.UP, false);
         }
         assertEquals(new Point(10, 0), snake.getHead());
         obstacle.getObstacles().add(new Point(10, 19));
-        step(snake, 'U', false);
+        step(snake, Direction.UP, false);
         assertTrue(snake.getDead());
     }
 
@@ -154,7 +154,7 @@ class SnakeTest {
     void snakeDiesWhenItHitsAnObstacle() {
         Snake snake = snakeOfLength(2);
         obstacle.getObstacles().add(new Point(9, 10));
-        step(snake, 'L', false);
+        step(snake, Direction.LEFT, false);
         assertTrue(snake.getDead());
     }
 }

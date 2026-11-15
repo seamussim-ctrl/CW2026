@@ -1,13 +1,12 @@
 package com.comp2042.view;
 
 import com.comp2042.FxToolkit;
-import com.comp2042.controller.GameController;
+import com.comp2042.model.Difficulty;
+import com.comp2042.model.Direction;
 import com.comp2042.model.Game;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
 
-import javafx.scene.input.KeyCode;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -26,22 +25,14 @@ class GameViewTest {
         FxToolkit.start();
     }
 
-    @AfterEach
-    void restoreKeys() {
-        GameController.key = KeyCode.LEFT;
-        GameController.lastKey = KeyCode.LEFT;
-    }
-
     @Test
     void clearTurnsForgetsEveryRememberedTurn() {
-        Game game = new Game(20, 20, true, 'N');
+        Game game = new Game(20, 20, true, Difficulty.NORMAL);
         GameView view = new GameView(game);
         Snake snake = new Snake(20, 20, false, new Obstacle(20, 20));
 
         // turning from LEFT to UP at the head's cell (10,10)
-        GameController.lastKey = KeyCode.LEFT;
-        GameController.key = KeyCode.UP;
-        view.turnDir(snake);
+        view.turnDir(snake, Direction.LEFT, Direction.UP);
         assertTrue(view.hasTurnAt(10, 10));
 
         view.clearTurns();

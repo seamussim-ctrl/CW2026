@@ -1,0 +1,64 @@
+package com.comp2042.model;
+
+/**
+ * The four directions the snake can move in.
+ * Replaces the 'U' / 'D' / 'L' / 'R' characters and the static {@code KeyCode} fields the
+ * original code used, so a direction can never be an unknown character and the model no
+ * longer depends on JavaFX key codes.
+ */
+public enum Direction {
+    UP(0, -1, 0),
+    RIGHT(1, 0, 90),
+    DOWN(0, 1, 180),
+    LEFT(-1, 0, 270);
+
+    private final int dx;
+    private final int dy;
+    private final int degrees;
+
+    Direction(int dx, int dy, int degrees) {
+        this.dx = dx;
+        this.dy = dy;
+        this.degrees = degrees;
+    }
+
+    /** @return how far one step moves along x (-1, 0 or 1) */
+    public int dx() {
+        return dx;
+    }
+
+    /** @return how far one step moves along y (-1, 0 or 1; y grows downwards) */
+    public int dy() {
+        return dy;
+    }
+
+    /** @return the clockwise rotation, in degrees, of a sprite that faces up when unrotated */
+    public int degrees() {
+        return degrees;
+    }
+
+    /** @return the direction pointing the other way */
+    public Direction opposite() {
+        switch (this) {
+            case UP:
+                return DOWN;
+            case DOWN:
+                return UP;
+            case LEFT:
+                return RIGHT;
+            default:
+                return LEFT;
+        }
+    }
+
+    /**
+     * Checks whether a snake moving this way may turn to {@code next}.
+     * Only a full reversal is refused, because it would drive the head into the body (bug B2).
+     *
+     * @param next the direction the player asked for
+     * @return true unless {@code next} is the opposite of this direction
+     */
+    public boolean canTurnTo(Direction next) {
+        return next != opposite();
+    }
+}
