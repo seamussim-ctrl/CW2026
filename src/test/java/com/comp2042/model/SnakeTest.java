@@ -1,9 +1,7 @@
 package com.comp2042.model;
 
-import com.comp2042.FxToolkit;
 import com.comp2042.model.coin.Coin;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -20,11 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SnakeTest {
 
     private Obstacle obstacle;
-
-    @BeforeAll
-    static void startFx() {
-        FxToolkit.start();
-    }
 
     @BeforeEach
     void setUp() {

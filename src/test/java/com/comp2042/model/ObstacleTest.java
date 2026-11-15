@@ -1,9 +1,7 @@
 package com.comp2042.model;
 
-import com.comp2042.FxToolkit;
 import com.comp2042.model.coin.Coin;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Point;
@@ -21,11 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * was off the board, and the same cell could be picked twice.
  */
 class ObstacleTest {
-
-    @BeforeAll
-    static void startFx() {
-        FxToolkit.start();
-    }
 
     @Test
     void obstaclesAreAlwaysInsideTheBoard() {

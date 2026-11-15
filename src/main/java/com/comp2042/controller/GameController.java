@@ -35,8 +35,6 @@ public class GameController {
 
     /** The direction the snake moves in on the next tick. One per game, so a new game cannot inherit it (B8). */
     private Direction direction = Direction.LEFT;
-    /** The direction before the last turn, used to pick the turn sprite. */
-    private Direction previousDirection = Direction.LEFT;
     private boolean keyPressed = false;
 
     private int legacyScoreMultiplier = 2;
@@ -92,10 +90,8 @@ public class GameController {
 
         Direction pressed = directionFor(event.getCode());
         if (pressed != null && direction.canTurnTo(pressed) && !keyPressed) {
-            previousDirection = direction;
             direction = pressed;
             keyPressed = true;
-            gameView.turnDir(snek, previousDirection, direction);
         }
 
         if (event.getCode().equals(KeyCode.P)) {
@@ -188,11 +184,9 @@ public class GameController {
 
         animation.setRate(game.getSpeed());
         direction = Direction.LEFT;
-        previousDirection = Direction.LEFT;
         keyPressed = false;
         game.resetScore();
         obstacle.reset();
-        gameView.clearTurns();
 
         gameView.gameWon();
         gameView.gameOver(snek);

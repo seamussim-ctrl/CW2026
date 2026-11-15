@@ -3,14 +3,11 @@ package com.comp2042.model.coin;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
 
-import javafx.scene.image.Image;
-
 import java.awt.*;
 import java.util.Random;
 
 public class Coin {
     private Point pos;
-    private Image image = new Image("resources/views/res/redcoin.png");
 
     public Coin(int x, int y, Snake snek, Obstacle obstacle) {
         int tx;
@@ -33,7 +30,8 @@ public class Coin {
         return points;
     }
 
-    public Image getImage() {
-        return image;
+    /** @return the name of this coin's sprite; the view loads {@code <name>.png} */
+    public String spriteName() {
+        return "redcoin";
     }
 }

@@ -3,8 +3,8 @@ package com.comp2042;
 import javafx.application.Platform;
 
 /**
- * Starts the JavaFX toolkit once per test run. {@link Snake} and {@link Coin} create
- * JavaFX images when they are built, and that needs the toolkit running.
+ * Starts the JavaFX toolkit once per test run. Only tests that build JavaFX objects need it
+ * (the controller's Timeline); model tests do not, since the model no longer uses JavaFX.
  */
 public final class FxToolkit {
 

@@ -1,11 +1,8 @@
 package com.comp2042.model;
 
-import javafx.scene.paint.Color;
-
 import java.util.Objects;
 
 public class Game {
-    private Color color = Color.web("feffe4");
     private int width;
     private int height;
     private int score;
@@ -62,10 +59,6 @@ public class Game {
         score = 0;
         scorePoints = 0;
         maxScore = width * height - 2;
-    }
-
-    public Color getColor() {
-        return color;
     }
 
     public double getMultiplier() {
