@@ -122,6 +122,32 @@ class SnakeTest {
     }
 
     @Test
+    void snakeDiesWhenItWrapsOntoAnObstacle() {
+        // Easy mode (no walls): from (0,10) moving left wraps to (19,10), where an obstacle is.
+        Snake snake = new Snake(20, 20, true, obstacle);
+        for (int i = 0; i < 10; i++) {
+            step(snake, 'L', false);
+        }
+        obstacle.getObstacles().add(new Point(19, 10));
+        step(snake, 'L', false);
+        assertTrue(snake.getDead());
+    }
+
+    @Test
+    void blueCoinSnakeDiesWhenItWrapsOntoAnObstacle() {
+        // Walls on, but a blue coin lets the snake pass through them.
+        Snake snake = snakeOfLength(2);
+        snake.ignoreBorders(true);
+        for (int i = 0; i < 10; i++) {
+            step(snake, 'U', false);
+        }
+        assertEquals(new Point(10, 0), snake.getHead());
+        obstacle.getObstacles().add(new Point(10, 19));
+        step(snake, 'U', false);
+        assertTrue(snake.getDead());
+    }
+
+    @Test
     void snakeDiesWhenItHitsAnObstacle() {
         Snake snake = snakeOfLength(2);
         obstacle.getObstacles().add(new Point(9, 10));

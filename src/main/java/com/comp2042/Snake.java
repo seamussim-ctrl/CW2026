@@ -37,52 +37,47 @@ public class Snake {
         this.gy = y;
     }
 
+    /**
+     * Moves the snake one cell. The head first steps in {@code dir}; if that leaves the board it
+     * either wraps to the opposite edge (Easy mode or a blue coin) or the snake dies at the wall.
+     * Only after the head's final cell is known is it checked against the obstacles.
+     *
+     * @param dir 'U', 'D', 'L' or 'R'
+     */
     public void move(char dir) {
+        Point previous = new Point(head);
         body.add(new Point(head));
         switch (dir) {
             case 'U':
                 snakeDir = 0;
                 head.translate(0, -1);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(0, 1);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(head.getX(), gy - 1);
-                }
                 break;
-
             case 'D':
                 snakeDir = 180;
                 head.translate(0, 1);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(0, -1);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(head.getX(), 0);
-                }
                 break;
-
             case 'L':
                 snakeDir = 270;
                 head.translate(-1, 0);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(1, 0);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(gx - 1, head.getY());
-                }
                 break;
-
             case 'R':
                 snakeDir = 90;
                 head.translate(1, 0);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(-1, 0);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(0, head.getY());
-                }
                 break;
+        }
+
+        if (borderControl()) {
+            if (ignoreBorders || noBorder) {
+                head.setLocation((head.x + gx) % gx, (head.y + gy) % gy);
+            } else {
+                head.setLocation(previous);
+                dead = true;
+            }
+        }
+
+        if (obstacle.getObstacles().contains(head)) {
+            head.setLocation(previous);
+            dead = true;
         }
 
         if (hitSelf() && !body.get(0).equals(head)) {
