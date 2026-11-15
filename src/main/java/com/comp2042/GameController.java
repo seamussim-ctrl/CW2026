@@ -131,20 +131,20 @@ public class GameController {
      * Checks whether a key switches to fullscreen.
      *
      * @param code the key that was pressed
-     * @return true for the fullscreen ("+") key
+     * @return true for "+": the +/= key (EQUALS, PLUS on some layouts) or the number pad's ADD
      */
     static boolean isZoomInKey(KeyCode code) {
-        return code == KeyCode.PLUS;
+        return code == KeyCode.PLUS || code == KeyCode.EQUALS || code == KeyCode.ADD;
     }
 
     /**
      * Checks whether a key switches back to the normal window.
      *
      * @param code the key that was pressed
-     * @return true for the windowed ("-") key
+     * @return true for "-": the main minus key or the number pad's SUBTRACT
      */
     static boolean isZoomOutKey(KeyCode code) {
-        return code == KeyCode.MINUS;
+        return code == KeyCode.MINUS || code == KeyCode.SUBTRACT;
     }
 
     private boolean valKey(KeyCode pressed) {
