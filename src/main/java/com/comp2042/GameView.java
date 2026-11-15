@@ -144,7 +144,7 @@ public class GameView {
      * @return the sprite's width and height
      */
     static double spriteSize(double multiplier, double scale) {
-        return multiplier * scale * scale;
+        return multiplier * scale;
     }
 
     private void drawHead(Snake snek) {
