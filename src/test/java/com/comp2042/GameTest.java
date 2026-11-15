@@ -68,4 +68,19 @@ class GameTest {
         game.incScore();
         assertTrue(game.gameWon());
     }
+
+    @Test
+    void obstaclesLowerTheWinningScoreByOneEach() {
+        // 3x3 board: 9 cells - 2 for the snake = 7 coins to win.
+        // 2 obstacles take 2 more cells, so the board is full after 5 coins.
+        Game game = new Game(3, 3, true, 'N');
+        game.decMaxScore(2);
+        for (int i = 0; i < 4; i++) {
+            game.incScore();
+        }
+        assertFalse(game.gameWon());
+
+        game.incScore();
+        assertTrue(game.gameWon());
+    }
 }
