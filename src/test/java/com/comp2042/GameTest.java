@@ -1,0 +1,71 @@
+package com.comp2042;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Characterisation tests for {@link Game}: they pin down the behaviour of the
+ * original code that is correct, so later refactoring cannot change it unnoticed.
+ */
+class GameTest {
+
+    @Test
+    void normalDifficultyKeepsWallsAtNormalSpeed() {
+        Game game = new Game(20, 20, true, 'N');
+        assertEquals(8.5, game.getSpeed());
+        assertFalse(game.isNoBorder());
+    }
+
+    @Test
+    void easyDifficultyRemovesWalls() {
+        Game game = new Game(20, 20, true, 'E');
+        assertEquals(8.5, game.getSpeed());
+        assertTrue(game.isNoBorder());
+    }
+
+    @Test
+    void hardDifficultyIsFasterWithWalls() {
+        Game game = new Game(20, 20, true, 'H');
+        assertEquals(13, game.getSpeed());
+        assertFalse(game.isNoBorder());
+    }
+
+    @Test
+    void cellSizeIs20UpToHeight50() {
+        assertEquals(20, new Game(20, 50, true, 'N').getMultiplier());
+    }
+
+    @Test
+    void cellSizeDropsTo10AboveHeight50() {
+        assertEquals(10, new Game(20, 51, true, 'N').getMultiplier());
+    }
+
+    @Test
+    void pointsAccumulateAndResetToZero() {
+        Game game = new Game(20, 20, true, 'N');
+        assertEquals(0, game.getScorePoints());
+
+        game.addPoints(5);
+        game.addPoints(15);
+        assertEquals(20, game.getScorePoints());
+
+        game.resetScore();
+        assertEquals(0, game.getScorePoints());
+    }
+
+    @Test
+    void gameIsWonOnlyWhenEveryFreeCellHasBeenEaten() {
+        // 2x2 board: 4 cells minus the 2-cell starting snake leaves 2 coins to win.
+        Game game = new Game(2, 2, false, 'N');
+        assertFalse(game.gameWon());
+
+        game.incScore();
+        assertFalse(game.gameWon());
+
+        game.incScore();
+        assertTrue(game.gameWon());
+    }
+}
