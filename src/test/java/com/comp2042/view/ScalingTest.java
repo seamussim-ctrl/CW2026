@@ -1,4 +1,4 @@
-package com.comp2042;
+package com.comp2042.view;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

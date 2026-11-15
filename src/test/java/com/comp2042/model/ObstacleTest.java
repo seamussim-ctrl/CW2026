@@ -1,4 +1,7 @@
-package com.comp2042;
+package com.comp2042.model;
+
+import com.comp2042.FxToolkit;
+import com.comp2042.model.coin.Coin;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

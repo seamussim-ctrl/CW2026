@@ -1,4 +1,10 @@
-package com.comp2042;
+package com.comp2042.view;
+
+import com.comp2042.FxToolkit;
+import com.comp2042.controller.GameController;
+import com.comp2042.model.Game;
+import com.comp2042.model.Obstacle;
+import com.comp2042.model.Snake;
 
 import javafx.scene.input.KeyCode;
 import org.junit.jupiter.api.AfterEach;
