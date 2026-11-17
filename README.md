@@ -37,12 +37,6 @@ Each bug has its own branch and pull request: a failing JUnit test first, then t
 | B10 | The fullscreen key did nothing on most keyboards (`+` sends `EQUALS`) | `GameController.isZoomInKey` | accepts `EQUALS`, `PLUS`, `ADD` (and `SUBTRACT` for `-`) |
 | B11 | An unknown difficulty gave speed 0, so the game froze | `Game` constructor | throws `IllegalArgumentException` |
 
-## Implemented but Not Working Properly
-_To be completed._
-
-## Features Not Implemented
-_To be completed._
-
 ## New Java Classes
 Tests (`src/test/java/com/comp2042`):
 - `GameTest`, `SnakeTest`, `ObstacleTest`, `CoinSpawnTest`, `DirectionTest`, `GameViewTest`, `GameControllerTest`, `ScalingTest`, `ZoomKeyTest`: unit tests for the classes and bugs above.
