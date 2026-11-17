@@ -36,6 +36,7 @@ public class Snake {
      * Moves the snake one cell. The head first steps in {@code dir}; if that leaves the board it
      * either wraps to the opposite edge (Easy mode or a blue coin) or the snake dies at the wall.
      * Only after the head's final cell is known is it checked against the obstacles.
+     * A move into a wall or an obstacle is undone, so the dead snake stays where it was.
      *
      * @param dir the direction to step in
      */
@@ -49,19 +50,26 @@ public class Snake {
             if (ignoreBorders || noBorder) {
                 head.setLocation((head.x + gx) % gx, (head.y + gy) % gy);
             } else {
-                head.setLocation(previous);
-                dead = true;
+                undoMove(previous);
+                return;
             }
         }
 
         if (obstacle.getObstacles().contains(head)) {
-            head.setLocation(previous);
-            dead = true;
+            undoMove(previous);
+            return;
         }
 
         if (hitSelf() && !body.get(0).equals(head)) {
             dead = true;
         }
+    }
+
+    /** Puts the head back and drops the body part {@link #move} added: the snake dies where it was. */
+    private void undoMove(Point previous) {
+        head.setLocation(previous);
+        body.remove(body.size() - 1);
+        dead = true;
     }
 
     public boolean ateCoin(Coin coin) {
