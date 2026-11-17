@@ -1,21 +1,21 @@
 package com.comp2042.model.coin;
 
-import com.comp2042.model.Obstacle;
-import com.comp2042.model.Snake;
+import java.awt.Point;
 
+/** Worth 15 points instead of 5. */
 public class GoldCoin extends Coin {
 
-    public GoldCoin(int x, int y, Snake snek, Obstacle obstacle) {
-        super(x, y, snek, obstacle);
+    public GoldCoin(Point pos) {
+        super(pos);
+    }
+
+    @Override
+    public int getPoints() {
+        return 15;
     }
 
     @Override
     public String spriteName() {
         return "goldcoin";
-    }
-
-    public int getPoints() {
-        int points = 15;
-        return points;
     }
 }

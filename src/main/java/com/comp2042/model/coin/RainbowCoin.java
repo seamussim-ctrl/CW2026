@@ -1,26 +1,30 @@
 package com.comp2042.model.coin;
 
-import com.comp2042.model.Obstacle;
-import com.comp2042.model.Snake;
+import java.awt.Point;
 
+/** 5 points, and the snake speeds up until the next coin. */
 public class RainbowCoin extends Coin {
 
-    public RainbowCoin(int x, int y, Snake snek, Obstacle obstacle) {
-        super(x, y, snek, obstacle);
+    /** Moves per second added to the snake's speed. */
+    public static final double SPEED_BONUS = 5;
+
+    public RainbowCoin(Point pos) {
+        super(pos);
     }
 
+    @Override
     public int getPoints() {
-        int points = 5;
-        return points;
-    }
-
-    public double getSpeedBonus() {
-        double speedBonus = 5;
-        return speedBonus;
+        return 5;
     }
 
     @Override
     public String spriteName() {
         return "rainbowcoin";
+    }
+
+    @Override
+    public void applyEffect(CoinEffects effects) {
+        super.applyEffect(effects);
+        effects.boostSpeed(SPEED_BONUS);
     }
 }

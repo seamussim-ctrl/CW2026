@@ -1,6 +1,6 @@
 package com.comp2042.model;
 
-import com.comp2042.model.coin.Coin;
+import com.comp2042.model.coin.RedCoin;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,21 +24,12 @@ class SnakeTest {
         obstacle = new Obstacle(20, 20);
     }
 
-    /** A coin that sits at a fixed cell, so a test can decide when the snake eats. */
-    private Coin coinAt(Snake snake, Point cell) {
-        return new Coin(20, 20, snake, obstacle) {
-            @Override
-            public Point getPos() {
-                return new Point(cell);
-            }
-        };
-    }
 
     /** Moves one cell like a game tick does. With {@code grow} the snake eats a coin there. */
     private void step(Snake snake, Direction dir, boolean grow) {
         snake.move(dir);
         Point eaten = grow ? snake.getHead() : new Point(-5, -5);
-        snake.ateCoin(coinAt(snake, eaten));
+        snake.ateCoin(new RedCoin(eaten));
     }
 
     private Snake snakeOfLength(int length) {

@@ -1,37 +1,42 @@
 package com.comp2042.model.coin;
 
-import com.comp2042.model.Obstacle;
-import com.comp2042.model.Snake;
+import java.awt.Point;
 
-import java.awt.*;
-import java.util.Random;
+/**
+ * A coin on the board. Each kind of coin is a subclass that says how many points it is worth,
+ * which sprite it uses and what it does when eaten ({@link #applyEffect}).
+ * <p>
+ * The original game decided what a coin did with a chain of
+ * {@code coin.getClass().equals(...)} checks in the controller, so every new coin meant
+ * editing that chain. Now a new coin is a new subclass plus one line in {@link CoinFactory}'s
+ * spawn table (Open/Closed), and any coin can be used wherever a {@code Coin} is expected
+ * (Liskov).
+ */
+public abstract class Coin {
+    private final Point pos;
 
-public class Coin {
-    private Point pos;
-
-    public Coin(int x, int y, Snake snek, Obstacle obstacle) {
-        int tx;
-        int ty;
-        do {
-            Random rnd = new Random();
-
-            tx = rnd.nextInt(x);
-            ty = rnd.nextInt(y);
-            pos = new Point(tx, ty);
-        } while (snek.getHead().equals(pos) || snek.getBody().contains(pos) || obstacle.getObstacles().contains(pos));
+    /** @param pos the cell the coin sits on */
+    protected Coin(Point pos) {
+        this.pos = new Point(pos);
     }
 
     public Point getPos() {
         return new Point(pos);
     }
 
-    public int getPoints() {
-        int points = 5;
-        return points;
-    }
+    /** @return points added to the score when the coin is eaten */
+    public abstract int getPoints();
 
     /** @return the name of this coin's sprite; the view loads {@code <name>.png} */
-    public String spriteName() {
-        return "redcoin";
+    public abstract String spriteName();
+
+    /**
+     * Applies what eating this coin does. Every coin scores its points; power-up coins
+     * override this and add their own effect.
+     *
+     * @param effects the game to apply the effect to
+     */
+    public void applyEffect(CoinEffects effects) {
+        effects.addPoints(getPoints());
     }
 }

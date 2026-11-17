@@ -1,12 +1,17 @@
 package com.comp2042.model.coin;
 
-import com.comp2042.model.Obstacle;
-import com.comp2042.model.Snake;
+import java.awt.Point;
 
+/** 5 points, and a batch of obstacles appears on the board. */
 public class SilverCoin extends Coin {
 
-    public SilverCoin(int x, int y, Snake snek, Obstacle obstacle) {
-        super(x, y, snek, obstacle);
+    public SilverCoin(Point pos) {
+        super(pos);
+    }
+
+    @Override
+    public int getPoints() {
+        return 5;
     }
 
     @Override
@@ -14,8 +19,9 @@ public class SilverCoin extends Coin {
         return "silvercoin";
     }
 
-    public int getPoints() {
-        int points = 5;
-        return points;
+    @Override
+    public void applyEffect(CoinEffects effects) {
+        super.applyEffect(effects);
+        effects.addObstacles();
     }
 }

@@ -1,6 +1,7 @@
 package com.comp2042.model;
 
 import com.comp2042.model.coin.Coin;
+import com.comp2042.model.coin.RedCoin;
 
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +26,7 @@ class ObstacleTest {
         for (long seed = 0; seed < 20; seed++) {
             Obstacle obstacle = new Obstacle(6, 4, new Random(seed));
             Snake snake = new Snake(6, 4, false, obstacle);
-            Coin coin = new Coin(6, 4, snake, obstacle);
+            Coin coin = new RedCoin(new Point(0, 0));
             obstacle.newObstacles(snake, coin, 15);
 
             for (Point p : obstacle.getObstacles()) {
@@ -41,7 +42,7 @@ class ObstacleTest {
         for (long seed = 0; seed < 20 && !seenColumnZero; seed++) {
             Obstacle obstacle = new Obstacle(6, 4, new Random(seed));
             Snake snake = new Snake(6, 4, false, obstacle);
-            Coin coin = new Coin(6, 4, snake, obstacle);
+            Coin coin = new RedCoin(new Point(0, 0));
             obstacle.newObstacles(snake, coin, 15);
             seenColumnZero = obstacle.getObstacles().stream().anyMatch(p -> p.x == 0);
         }
@@ -53,7 +54,7 @@ class ObstacleTest {
         for (long seed = 0; seed < 20; seed++) {
             Obstacle obstacle = new Obstacle(6, 4, new Random(seed));
             Snake snake = new Snake(6, 4, false, obstacle);
-            Coin coin = new Coin(6, 4, snake, obstacle);
+            Coin coin = new RedCoin(new Point(0, 0));
             obstacle.newObstacles(snake, coin, 15);
 
             List<Point> placed = obstacle.getObstacles();
@@ -65,7 +66,7 @@ class ObstacleTest {
     void obstaclesNeverCoverTheSnakeOrTheCoin() {
         Obstacle obstacle = new Obstacle(6, 4, new Random(1));
         Snake snake = new Snake(6, 4, false, obstacle);
-        Coin coin = new Coin(6, 4, snake, obstacle);
+        Coin coin = new RedCoin(new Point(0, 0));
         obstacle.newObstacles(snake, coin, 15);
 
         assertFalse(obstacle.getObstacles().contains(snake.getHead()));
@@ -80,7 +81,7 @@ class ObstacleTest {
         // 3x3 board = 9 cells; the snake takes 2 and the coin 1, so only 6 are free.
         Obstacle obstacle = new Obstacle(3, 3, new Random(7));
         Snake snake = new Snake(3, 3, false, obstacle);
-        Coin coin = new Coin(3, 3, snake, obstacle);
+        Coin coin = new RedCoin(new Point(0, 0));
         obstacle.newObstacles(snake, coin, 20);
         assertEquals(6, obstacle.getObstacles().size());
     }
