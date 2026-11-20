@@ -54,8 +54,8 @@ public class GameView {
      */
     public GameView(Game game) {
         this.game = game;
-        initX = game.getWidth() * game.getMultiplier();
-        initY = game.getHeight() * game.getMultiplier();
+        initX = game.getWidth() * game.getCellSize();
+        initY = game.getHeight() * game.getCellSize();
         gridCanvas = new Canvas(initX, initY);
         gc = gridCanvas.getGraphicsContext2D();
 
@@ -139,17 +139,17 @@ public class GameView {
         scoreLabel.setStyle(fullScreen ? "-fx-font-size: 35;" : "-fx-font-size: 15;");
     }
 
-    private void drawBoard(Coin coin, Snake snek, Obstacle obstacle) {
+    private void drawBoard(Coin coin, Snake snake, Obstacle obstacle) {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
 
-        gc.drawImage(sprites.coin(coin.spriteName()), (coin.getPos().x * game.getMultiplier()) * fullScale, (coin.getPos().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale - 3 * fullScale, game.getMultiplier() * fullScale - 3 * fullScale);
+        gc.drawImage(sprites.coin(coin.spriteName()), (coin.getPos().x * game.getCellSize()) * fullScale, (coin.getPos().y * game.getCellSize()) * fullScale, game.getCellSize() * fullScale - 3 * fullScale, game.getCellSize() * fullScale - 3 * fullScale);
 
-        drawSnake(snek);
+        drawSnake(snake);
 
         gc.setFill(OBSTACLE_COLOR);
         for (Point point : obstacle.getObstacles()) {
-            gc.fillRect(point.x * game.getMultiplier() * fullScale, point.y * game.getMultiplier() * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
+            gc.fillRect(point.x * game.getCellSize() * fullScale, point.y * game.getCellSize() * fullScale, game.getCellSize() * fullScale, game.getCellSize() * fullScale);
         }
     }
 
@@ -180,11 +180,11 @@ public class GameView {
      * Draws the tail, body parts and head. Each part's sprite and rotation come from the cells
      * on either side of it ({@link SnakeShape}), so nothing about past turns is stored.
      */
-    private void drawSnake(Snake snek) {
+    private void drawSnake(Snake snake) {
         int w = game.getWidth();
         int h = game.getHeight();
-        List<Point> parts = snek.getBody();
-        parts.add(snek.getHead()); // tail first, head last
+        List<Point> parts = snake.getBody();
+        parts.add(snake.getHead()); // tail first, head last
 
         for (int i = 0; i < parts.size() - 1; i++) {
             Point part = parts.get(i);
@@ -200,14 +200,14 @@ public class GameView {
                 }
             }
         }
-        drawPart(sprites.head, snek.getHead(), snek.getHeading().degrees());
+        drawPart(sprites.head, snake.getHead(), snake.getHeading().degrees());
     }
 
     private void drawPart(Image image, Point cell, int degrees) {
-        double size = spriteSize(game.getMultiplier(), fullScale);
+        double size = spriteSize(game.getCellSize(), fullScale);
         sprites.drawRotated(gc, image,
-                cellOrigin(cell.x, game.getMultiplier(), fullScale),
-                cellOrigin(cell.y, game.getMultiplier(), fullScale),
+                cellOrigin(cell.x, game.getCellSize(), fullScale),
+                cellOrigin(cell.y, game.getCellSize(), fullScale),
                 size, degrees);
     }
 }

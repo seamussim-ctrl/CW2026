@@ -11,6 +11,11 @@ import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+/**
+ * Runs a game window: a Timeline calls {@link GameSession#tick()} at the snake's speed and
+ * redraws, and key presses are turned into session calls (arrows steer, P pauses, TAB
+ * restarts, +/- switch fullscreen, ESC goes back to the menu).
+ */
 public class GameController {
     private final GameSession session;
     private final GameView gameView;
@@ -18,13 +23,6 @@ public class GameController {
     private final Runnable backToMenu;
     /** The game loop: one {@link #step()} per beat. Its rate is the snake's speed in moves per second. */
     private final Timeline animation;
-
-    private int legacyScoreMultiplier = 2;
-
-    private void calculateBonusScore() {
-        int bonus = session.getGame().getScorePoints() * legacyScoreMultiplier;
-        System.out.println("Bonus score: " + bonus);
-    }
 
     /**
      * @param session    the round being played
@@ -55,6 +53,11 @@ public class GameController {
         animation.play();
     }
 
+    /**
+     * Handles a key press in the game window.
+     *
+     * @param event the key event
+     */
     public void handle(KeyEvent event) {
         Direction pressed = directionFor(event.getCode());
         if (pressed != null) {

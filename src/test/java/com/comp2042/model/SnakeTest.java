@@ -47,7 +47,7 @@ class SnakeTest {
         assertEquals(new Point(9, 10), snake.getHead());
         assertEquals(1, snake.getBody().size());
         assertEquals(new Point(10, 10), snake.getBody().get(0));
-        assertFalse(snake.getDead());
+        assertFalse(snake.isDead());
     }
 
     @Test
@@ -62,7 +62,7 @@ class SnakeTest {
         // length 3: head (9,10), body (11,10) (10,10). Turning back puts the head on (10,10).
         Snake snake = snakeOfLength(3);
         step(snake, Direction.RIGHT, false);
-        assertTrue(snake.getDead());
+        assertTrue(snake.isDead());
     }
 
     @Test
@@ -72,7 +72,7 @@ class SnakeTest {
         step(snake, Direction.UP, false);
         step(snake, Direction.RIGHT, false);
         step(snake, Direction.DOWN, false);
-        assertTrue(snake.getDead());
+        assertTrue(snake.isDead());
     }
 
     @Test
@@ -82,7 +82,7 @@ class SnakeTest {
         step(snake, Direction.UP, false);
         step(snake, Direction.RIGHT, false);
         step(snake, Direction.DOWN, false);
-        assertFalse(snake.getDead());
+        assertFalse(snake.isDead());
     }
 
     @Test
@@ -91,11 +91,11 @@ class SnakeTest {
         for (int i = 0; i < 10; i++) {
             step(snake, Direction.LEFT, false);
         }
-        assertFalse(snake.getDead());
+        assertFalse(snake.isDead());
         assertEquals(new Point(0, 10), snake.getHead());
 
         step(snake, Direction.LEFT, false);
-        assertTrue(snake.getDead());
+        assertTrue(snake.isDead());
     }
 
     @Test
@@ -106,7 +106,7 @@ class SnakeTest {
         }
         assertEquals(new Point(0, 10), snake.getHead());
         snake.move(Direction.LEFT);
-        assertTrue(snake.getDead());
+        assertTrue(snake.isDead());
         assertEquals(new Point(0, 10), snake.getHead());
         assertEquals(2, snake.getBody().size());
     }
@@ -117,7 +117,7 @@ class SnakeTest {
         for (int i = 0; i < 11; i++) {
             step(snake, Direction.LEFT, false);
         }
-        assertFalse(snake.getDead());
+        assertFalse(snake.isDead());
         assertEquals(new Point(19, 10), snake.getHead());
     }
 
@@ -130,7 +130,7 @@ class SnakeTest {
         }
         obstacle.getObstacles().add(new Point(19, 10));
         step(snake, Direction.LEFT, false);
-        assertTrue(snake.getDead());
+        assertTrue(snake.isDead());
     }
 
     @Test
@@ -144,7 +144,7 @@ class SnakeTest {
         assertEquals(new Point(10, 0), snake.getHead());
         obstacle.getObstacles().add(new Point(10, 19));
         step(snake, Direction.UP, false);
-        assertTrue(snake.getDead());
+        assertTrue(snake.isDead());
     }
 
     @Test
@@ -152,6 +152,6 @@ class SnakeTest {
         Snake snake = snakeOfLength(2);
         obstacle.getObstacles().add(new Point(9, 10));
         step(snake, Direction.LEFT, false);
-        assertTrue(snake.getDead());
+        assertTrue(snake.isDead());
     }
 }

@@ -2,56 +2,76 @@ package com.comp2042.model;
 
 import com.comp2042.model.coin.Coin;
 
-import java.awt.*;
+import java.awt.Point;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
+/** The obstacle cells on the board. A silver coin adds a batch; the snake dies if it hits one. */
 public class Obstacle {
-    private ArrayList<Point> obstacles = new ArrayList<>();
-    private int x;
-    private int y;
+
+    /** No more batches are added once the board has more obstacles than this. */
+    private static final int MAX_OBSTACLES = 50;
+
+    private final List<Point> obstacles = new ArrayList<>();
+    private final int width;
+    private final int height;
     private final Random rnd;
 
-    public Obstacle(int x, int y) {
-       this(x, y, new Random());
+    /**
+     * @param width  board width in cells
+     * @param height board height in cells
+     */
+    public Obstacle(int width, int height) {
+        this(width, height, new Random());
     }
 
     /**
      * Creates the obstacle set for a board, using the given random generator to place them.
      *
-     * @param x   board width in cells
-     * @param y   board height in cells
-     * @param rnd random generator (tests pass a seeded one so results repeat)
+     * @param width  board width in cells
+     * @param height board height in cells
+     * @param rnd    random generator (tests pass a seeded one so results repeat)
      */
-    Obstacle(int x, int y, Random rnd) {
-       this.x = x;
-       this.y = y;
-       this.rnd = rnd;
+    Obstacle(int width, int height, Random rnd) {
+        this.width = width;
+        this.height = height;
+        this.rnd = rnd;
     }
 
-    public void newObstacles(Snake snek, Coin coin, int amount) {
-        if (obstacles.size() > 50) {
+    /**
+     * Adds obstacles on random free cells: never on the snake, the coin or another obstacle,
+     * and never more than there are free cells (B5).
+     *
+     * @param snake  the snake
+     * @param coin   the coin
+     * @param amount how many obstacles to add
+     */
+    public void newObstacles(Snake snake, Coin coin, int amount) {
+        if (obstacles.size() > MAX_OBSTACLES) {
             return;
         }
         // never ask for more obstacles than there are free cells, or the loop below never ends
         int head = 1, coinCell = 1;
-        int freeCells = x * y - snek.getBody().size() - head - coinCell - obstacles.size();
+        int freeCells = width * height - snake.getBody().size() - head - coinCell - obstacles.size();
         amount = Math.min(amount, freeCells);
 
         Point p;
-        for (int i=0; i<amount; i++) {
+        for (int i = 0; i < amount; i++) {
             do {
-                p = new Point(rnd.nextInt(x), rnd.nextInt(y));
-            } while (coin.getPos().equals(p) || snek.getBody().contains(p) || snek.getHead().equals(p)
+                p = new Point(rnd.nextInt(width), rnd.nextInt(height));
+            } while (coin.getPos().equals(p) || snake.getBody().contains(p) || snake.getHead().equals(p)
                     || obstacles.contains(p));
             obstacles.add(p);
         }
     }
 
-    public ArrayList<Point> getObstacles() {
+    /** @return the obstacle cells (the list itself, so tests can place obstacles by hand) */
+    public List<Point> getObstacles() {
         return obstacles;
     }
 
+    /** Removes every obstacle (new round). */
     public void reset() {
         obstacles.clear();
     }
