@@ -1,0 +1,75 @@
+package com.comp2042.controller;
+
+import com.comp2042.FxToolkit;
+import com.comp2042.model.Difficulty;
+import com.comp2042.model.Game;
+import com.comp2042.model.GameSession;
+import com.comp2042.model.GameState;
+import com.comp2042.model.Obstacle;
+import com.comp2042.view.GameView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Tests that {@link GameController} turns key presses into the right session calls. */
+class GameControllerTest {
+
+    private GameSession session;
+    private GameController controller;
+    private boolean wentBackToMenu;
+
+    @BeforeAll
+    static void startFx() {
+        FxToolkit.start();
+    }
+
+    @BeforeEach
+    void setUp() {
+        Game game = new Game(20, 20, false, Difficulty.NORMAL);
+        session = new GameSession(game, new Obstacle(20, 20), new Random(1));
+        controller = new GameController(session, new GameView(game), null, () -> wentBackToMenu = true);
+    }
+
+    private void press(KeyCode code) {
+        controller.handle(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, false, false, false));
+    }
+
+    @Test
+    void arrowKeyStartsTheGame() {
+        press(KeyCode.UP);
+        assertEquals(GameState.RUNNING, session.getState());
+    }
+
+    @Test
+    void pKeyPauses() {
+        press(KeyCode.UP);
+        press(KeyCode.P);
+        assertEquals(GameState.PAUSED, session.getState());
+    }
+
+    @Test
+    void tabStartsANewRound() {
+        press(KeyCode.UP);
+        press(KeyCode.TAB);
+        assertEquals(GameState.READY, session.getState());
+    }
+
+    @Test
+    void escapeGoesBackToTheMenu() {
+        press(KeyCode.ESCAPE);
+        assertTrue(wentBackToMenu);
+    }
+
+    @Test
+    void otherKeysChangeNothing() {
+        press(KeyCode.Q);
+        assertEquals(GameState.READY, session.getState());
+    }
+}

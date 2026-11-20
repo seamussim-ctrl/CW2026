@@ -85,4 +85,24 @@ class ObstacleTest {
         obstacle.newObstacles(snake, coin, 20);
         assertEquals(6, obstacle.getObstacles().size());
     }
+
+    @Test
+    void noMoreBatchesOnceTheBoardHasOver50Obstacles() {
+        Obstacle obstacle = new Obstacle(20, 20, new Random(4));
+        Snake snake = new Snake(20, 20, false, obstacle);
+        for (int i = 1; i <= 51; i++) {
+            obstacle.getObstacles().add(new Point(i % 20, i / 20));
+        }
+        obstacle.newObstacles(snake, new RedCoin(new Point(0, 0)), 10);
+        assertEquals(51, obstacle.getObstacles().size());
+    }
+
+    @Test
+    void resetRemovesEveryObstacle() {
+        Obstacle obstacle = new Obstacle(6, 4, new Random(1));
+        Snake snake = new Snake(6, 4, false, obstacle);
+        obstacle.newObstacles(snake, new RedCoin(new Point(0, 0)), 5);
+        obstacle.reset();
+        assertTrue(obstacle.getObstacles().isEmpty());
+    }
 }
