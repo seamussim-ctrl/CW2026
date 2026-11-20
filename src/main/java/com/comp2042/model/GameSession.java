@@ -161,6 +161,15 @@ public class GameSession {
         }
     };
 
+    /**
+     * Replaces the coin on the board, so tests can choose which coin the snake eats next.
+     *
+     * @param coin the coin to put on the board
+     */
+    void placeCoin(Coin coin) {
+        this.coin = coin;
+    }
+
     /** @return moves per second right now: the difficulty's speed plus any rainbow bonus */
     public double currentSpeed() {
         return game.getSpeed() + speedBonus;
