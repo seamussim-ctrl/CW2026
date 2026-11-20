@@ -49,7 +49,7 @@ public class GameSession {
     public void reset() {
         obstacle.reset();
         game.resetScore();
-        snake = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
+        snake = new Snake(game.getWidth(), game.getHeight(), game.wrapsAround(), obstacle);
         coin = coins.red(game.getWidth(), game.getHeight(), occupiedCells());
         direction = Direction.LEFT;
         turnedThisTick = false;
@@ -92,7 +92,7 @@ public class GameSession {
         }
         turnedThisTick = false;
         snake.move(direction);
-        if (snake.getDead()) {
+        if (snake.isDead()) {
             state = GameState.OVER;
             return;
         }

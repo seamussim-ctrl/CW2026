@@ -4,6 +4,7 @@ import com.comp2042.model.coin.Coin;
 
 import java.awt.Point;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The snake: where its head and body parts are, which way it is heading, and whether it
@@ -13,23 +14,31 @@ import java.util.ArrayList;
  * {@code body} runs from the tail ({@code body.get(0)}) to the part just behind the head.
  */
 public class Snake {
-    private boolean dead = false;
     private final Point head = new Point();
-    private final ArrayList<Point> body = new ArrayList<>();
-    private final int gx;
-    private final int gy;
+    private final List<Point> body = new ArrayList<>();
+    private final int width;
+    private final int height;
+    private final boolean wrapsAround;
+    private final Obstacle obstacle;
     private boolean ignoreBorders = false;
-    private boolean noBorder;
-    private Obstacle obstacle;
+    private boolean dead = false;
     private Direction heading = Direction.LEFT;
 
-    public Snake(int x, int y, boolean noBorder, Obstacle obstacle) {
+    /**
+     * Places a two-cell snake in the middle of the board, facing left.
+     *
+     * @param width       board width in cells
+     * @param height      board height in cells
+     * @param wrapsAround true if the board edges wrap around (Easy) instead of being walls
+     * @param obstacle    the obstacles the snake can crash into
+     */
+    public Snake(int width, int height, boolean wrapsAround, Obstacle obstacle) {
         this.obstacle = obstacle;
-        this.noBorder = noBorder;
-        this.head.setLocation(x / 2, y / 2);
-        this.body.add(new Point(x / 2 + 1, y / 2));
-        this.gx = x;
-        this.gy = y;
+        this.wrapsAround = wrapsAround;
+        this.head.setLocation(width / 2, height / 2);
+        this.body.add(new Point(width / 2 + 1, height / 2));
+        this.width = width;
+        this.height = height;
     }
 
     /**
@@ -37,6 +46,7 @@ public class Snake {
      * either wraps to the opposite edge (Easy mode or a blue coin) or the snake dies at the wall.
      * Only after the head's final cell is known is it checked against the obstacles.
      * A move into a wall or an obstacle is undone, so the dead snake stays where it was.
+     * The tail is not removed here: {@link #ateCoin} does that unless the snake grows.
      *
      * @param dir the direction to step in
      */
@@ -46,9 +56,9 @@ public class Snake {
         heading = dir;
         head.translate(dir.dx(), dir.dy());
 
-        if (borderControl()) {
-            if (ignoreBorders || noBorder) {
-                head.setLocation((head.x + gx) % gx, (head.y + gy) % gy);
+        if (isOffBoard()) {
+            if (ignoreBorders || wrapsAround) {
+                head.setLocation((head.x + width) % width, (head.y + height) % height);
             } else {
                 undoMove(previous);
                 return;
@@ -60,7 +70,8 @@ public class Snake {
             return;
         }
 
-        if (hitSelf() && !body.get(0).equals(head)) {
+        // the tail cell is still in the body list, but it is leaving this tick, so moving into it is safe
+        if (body.contains(head) && !body.get(0).equals(head)) {
             dead = true;
         }
     }
@@ -72,35 +83,43 @@ public class Snake {
         dead = true;
     }
 
+    /**
+     * Finishes a move: if the head is on the coin the snake keeps its tail (it grows by one),
+     * otherwise the tail moves up.
+     *
+     * @param coin the coin on the board
+     * @return true if the coin was eaten
+     */
     public boolean ateCoin(Coin coin) {
-        if (!head.equals(coin.getPos())) {
+        boolean eaten = head.equals(coin.getPos());
+        if (!eaten) {
             body.remove(0);
         }
-        return head.equals(coin.getPos());
+        return eaten;
     }
 
-    private boolean borderControl() {
-        return head.getX() < 0 || head.getY() < 0 || head.getX() >= gx || head.getY() >= gy;
+    private boolean isOffBoard() {
+        return head.x < 0 || head.y < 0 || head.x >= width || head.y >= height;
     }
 
-    public boolean hitSelf() {
-        return body.contains(head);
-    }
-
-    public ArrayList<Point> getBody() {
+    /** @return a copy of the body parts, tail first */
+    public List<Point> getBody() {
         return new ArrayList<>(body);
     }
 
+    /** @return a copy of the head's cell */
     public Point getHead() {
         return new Point(head);
     }
 
-    public boolean getDead() {
+    /** @return true once the snake has hit a wall, an obstacle or itself */
+    public boolean isDead() {
         return dead;
     }
 
-    public void ignoreBorders(boolean ign) {
-        ignoreBorders = ign;
+    /** @param ignore true to let the snake pass through walls (blue coin) */
+    public void ignoreBorders(boolean ignore) {
+        ignoreBorders = ignore;
     }
 
     /** @return the direction of the last move (LEFT before the first move) */

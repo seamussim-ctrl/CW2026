@@ -19,31 +19,31 @@ class GameTest {
     void normalDifficultyKeepsWallsAtNormalSpeed() {
         Game game = new Game(20, 20, true, Difficulty.NORMAL);
         assertEquals(8.5, game.getSpeed());
-        assertFalse(game.isNoBorder());
+        assertFalse(game.wrapsAround());
     }
 
     @Test
     void easyDifficultyRemovesWalls() {
         Game game = new Game(20, 20, true, Difficulty.EASY);
         assertEquals(8.5, game.getSpeed());
-        assertTrue(game.isNoBorder());
+        assertTrue(game.wrapsAround());
     }
 
     @Test
     void hardDifficultyIsFasterWithWalls() {
         Game game = new Game(20, 20, true, Difficulty.HARD);
         assertEquals(13, game.getSpeed());
-        assertFalse(game.isNoBorder());
+        assertFalse(game.wrapsAround());
     }
 
     @Test
     void cellSizeIs20UpToHeight50() {
-        assertEquals(20, new Game(20, 50, true, Difficulty.NORMAL).getMultiplier());
+        assertEquals(20, new Game(20, 50, true, Difficulty.NORMAL).getCellSize());
     }
 
     @Test
     void cellSizeDropsTo10AboveHeight50() {
-        assertEquals(10, new Game(20, 51, true, Difficulty.NORMAL).getMultiplier());
+        assertEquals(10, new Game(20, 51, true, Difficulty.NORMAL).getCellSize());
     }
 
     @Test

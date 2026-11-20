@@ -2,45 +2,58 @@ package com.comp2042.model;
 
 import java.util.Objects;
 
+/**
+ * The settings and score of a game: board size, difficulty, whether power-ups spawn, how many
+ * coins have been eaten and how many points they were worth.
+ */
 public class Game {
-    private int width;
-    private int height;
-    private int score;
-    private int maxScore;
-    private double multiplier;
-    private int scorePoints;
+
+    /** Cells the snake covers at the start: the head and one body part. */
+    private static final int START_LENGTH = 2;
+    /** Boards taller than this are drawn with smaller cells so they fit on screen. */
+    private static final int LARGE_BOARD_HEIGHT = 50;
+
+    private final int width;
+    private final int height;
+    private final double cellSize;
     private final Difficulty difficulty;
-    private boolean powerUp;
+    private final boolean powerUp;
+    private int coinsEaten;
+    private int coinsToWin;
+    private int scorePoints;
 
     /**
-     * @param x          board width in cells
-     * @param y          board height in cells
+     * @param width      board width in cells
+     * @param height     board height in cells
      * @param powerUp    true if power-up coins can spawn
      * @param difficulty speed and walls; must not be null
      */
-    public Game(int x, int y, boolean powerUp, Difficulty difficulty) {
+    public Game(int width, int height, boolean powerUp, Difficulty difficulty) {
         this.difficulty = Objects.requireNonNull(difficulty, "difficulty");
-        width = x;
-        height = y;
-        maxScore = x * y - 2;
+        this.width = width;
+        this.height = height;
         this.powerUp = powerUp;
-        if (height > 50) {
-            multiplier = 10;
-        } else {
-            multiplier = 20;
-        }
+        this.coinsToWin = width * height - START_LENGTH;
+        this.cellSize = height > LARGE_BOARD_HEIGHT ? 10 : 20;
     }
 
+    /** @return true once every free cell has been eaten */
     public boolean gameWon() {
-        return score == maxScore;
+        return coinsEaten == coinsToWin;
     }
 
+    /** Counts one more coin eaten. */
     public void incScore() {
-        score++;
+        coinsEaten++;
     }
 
-    public void decMaxScore(int num) {
-        this.maxScore -= num;
+    /**
+     * Lowers the number of coins needed to win, because cells were filled with obstacles.
+     *
+     * @param cells how many cells were filled
+     */
+    public void decMaxScore(int cells) {
+        this.coinsToWin -= cells;
     }
 
     public int getWidth() {
@@ -56,32 +69,38 @@ public class Game {
      * score back to a full empty board (obstacles from the last round are gone).
      */
     public void resetScore() {
-        score = 0;
+        coinsEaten = 0;
         scorePoints = 0;
-        maxScore = width * height - 2;
+        coinsToWin = width * height - START_LENGTH;
     }
 
-    public double getMultiplier() {
-        return multiplier;
+    /** @return the side of one cell in pixels when windowed */
+    public double getCellSize() {
+        return cellSize;
     }
 
-    public void addPoints(int n) {
-        scorePoints += n;
+    /** @param points points to add to the score */
+    public void addPoints(int points) {
+        scorePoints += points;
     }
 
+    /** @return the score shown to the player */
     public int getScorePoints() {
         return scorePoints;
     }
 
+    /** @return true if power-up coins can spawn */
     public boolean isPowerUp() {
         return powerUp;
     }
 
+    /** @return moves per second */
     public double getSpeed() {
         return difficulty.speed();
     }
 
-    public boolean isNoBorder() {
+    /** @return true if the board edges wrap around instead of being walls */
+    public boolean wrapsAround() {
         return difficulty.wrapsAround();
     }
 
