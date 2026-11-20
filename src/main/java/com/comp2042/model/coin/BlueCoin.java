@@ -1,21 +1,27 @@
 package com.comp2042.model.coin;
 
-import com.comp2042.model.Obstacle;
-import com.comp2042.model.Snake;
+import java.awt.Point;
 
+/** 5 points, and the snake can pass through the walls until the next coin. */
 public class BlueCoin extends Coin {
 
-    public BlueCoin(int x, int y, Snake snek, Obstacle obstacle) {
-        super(x, y, snek, obstacle);
+    public BlueCoin(Point pos) {
+        super(pos);
     }
 
+    @Override
     public int getPoints() {
-        int points = 5;
-        return points;
+        return 5;
     }
 
     @Override
     public String spriteName() {
         return "bluecoin";
+    }
+
+    @Override
+    public void applyEffect(CoinEffects effects) {
+        super.applyEffect(effects);
+        effects.letSnakeWrap();
     }
 }

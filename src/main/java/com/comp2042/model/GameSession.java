@@ -1,11 +1,11 @@
 package com.comp2042.model;
 
-import com.comp2042.model.coin.BlueCoin;
 import com.comp2042.model.coin.Coin;
-import com.comp2042.model.coin.GoldCoin;
-import com.comp2042.model.coin.RainbowCoin;
-import com.comp2042.model.coin.SilverCoin;
+import com.comp2042.model.coin.CoinEffects;
+import com.comp2042.model.coin.CoinFactory;
 
+import java.awt.Point;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -18,12 +18,10 @@ import java.util.Random;
  */
 public class GameSession {
 
-    /** How much faster than the difficulty's speed the snake moves after a rainbow coin. */
-    static final double RAINBOW_SPEED_BONUS = 5;
-
     private final Game game;
     private final Obstacle obstacle;
     private final Random rnd;
+    private final CoinFactory coins;
 
     private Snake snake;
     private Coin coin;
@@ -43,6 +41,7 @@ public class GameSession {
         this.game = game;
         this.obstacle = obstacle;
         this.rnd = rnd;
+        this.coins = new CoinFactory(game.isPowerUp(), rnd);
         reset();
     }
 
@@ -51,7 +50,7 @@ public class GameSession {
         obstacle.reset();
         game.resetScore();
         snake = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
-        coin = new Coin(game.getWidth(), game.getHeight(), snake, obstacle);
+        coin = coins.red(game.getWidth(), game.getHeight(), occupiedCells());
         direction = Direction.LEFT;
         turnedThisTick = false;
         speedBonus = 0;
@@ -108,70 +107,59 @@ public class GameSession {
         }
     }
 
+    /**
+     * Applies the eaten coin. Each coin's {@link Coin#applyEffect} decides what it does; the
+     * session only offers the effects. Effects of the previous power-up end first.
+     */
     private void applyCoin() {
         speedBonus = 0;
         snake.ignoreBorders(false);
-        if (coin.getClass().equals(RainbowCoin.class)) {
-            speedBonus = RAINBOW_SPEED_BONUS;
-        } else if (coin.getClass().equals(SilverCoin.class)) {
-            obstacle.newObstacles(snake, coin, rnd.nextInt(game.getWidth() * game.getHeight() / 20) + 3);
-            game.decMaxScore(obstacle.getObstacles().size());
-        } else if (coin.getClass().equals(BlueCoin.class)) {
-            snake.ignoreBorders(true);
-        }
-        game.addPoints(coin.getPoints());
+        coin.applyEffect(effects);
     }
 
-    /** The kinds of coin that can spawn. */
-    enum CoinType { RED, GOLD, RAINBOW, BLUE, SILVER }
+    /** Puts the next coin on a free cell; a full board means the round is won. */
+    private void newCoin() {
+        coin = coins.next(game.getWidth(), game.getHeight(), occupiedCells(),
+                !obstacle.getObstacles().isEmpty());
+        if (coin == null) {
+            state = GameState.WON;
+        }
+    }
 
-    /** Number of equally likely rolls the power-up coin choice is made from. */
-    static final int COIN_ROLLS = 12;
+    /** @return every cell the snake or an obstacle is on */
+    private List<Point> occupiedCells() {
+        List<Point> cells = snake.getBody();
+        cells.add(snake.getHead());
+        cells.addAll(obstacle.getObstacles());
+        return cells;
+    }
 
     /**
-     * Chooses which coin to spawn from a random roll.
-     *
-     * @param roll             a roll in the range 0 to {@link #COIN_ROLLS} - 1
-     * @param obstaclesOnBoard true if obstacles are already on the board (no second silver coin then)
-     * @return the type of coin to spawn
+     * The effects a coin may have, applied to this session. A private class, so coins can use
+     * them but nothing else can call e.g. addPoints on the session from outside.
      */
-    static CoinType chooseCoinType(int roll, boolean obstaclesOnBoard) {
-        if (roll == 1) {
-            return CoinType.GOLD;
-        } else if (roll == 2) {
-            return CoinType.RAINBOW;
-        } else if (roll == 3) {
-            return CoinType.BLUE;
-        } else if (roll == 4 && !obstaclesOnBoard) {
-            return CoinType.SILVER;
+    private final CoinEffects effects = new CoinEffects() {
+        @Override
+        public void addPoints(int points) {
+            game.addPoints(points);
         }
-        return CoinType.RED;
-    }
 
-    private void newCoin() {
-        CoinType type = CoinType.RED;
-        if (game.isPowerUp()) {
-            type = chooseCoinType(rnd.nextInt(COIN_ROLLS), !obstacle.getObstacles().isEmpty());
+        @Override
+        public void boostSpeed(double bonus) {
+            speedBonus = bonus;
         }
-        int w = game.getWidth();
-        int h = game.getHeight();
-        switch (type) {
-            case GOLD:
-                coin = new GoldCoin(w, h, snake, obstacle);
-                break;
-            case RAINBOW:
-                coin = new RainbowCoin(w, h, snake, obstacle);
-                break;
-            case BLUE:
-                coin = new BlueCoin(w, h, snake, obstacle);
-                break;
-            case SILVER:
-                coin = new SilverCoin(w, h, snake, obstacle);
-                break;
-            default:
-                coin = new Coin(w, h, snake, obstacle);
+
+        @Override
+        public void letSnakeWrap() {
+            snake.ignoreBorders(true);
         }
-    }
+
+        @Override
+        public void addObstacles() {
+            obstacle.newObstacles(snake, coin, rnd.nextInt(game.getWidth() * game.getHeight() / 20) + 3);
+            game.decMaxScore(obstacle.getObstacles().size());
+        }
+    };
 
     /** @return moves per second right now: the difficulty's speed plus any rainbow bonus */
     public double currentSpeed() {
