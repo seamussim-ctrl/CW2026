@@ -108,6 +108,19 @@ class SnakeTest {
     }
 
     @Test
+    void snakeThatHitsTheWallStaysWhereItWas() {
+        Snake snake = snakeOfLength(3);
+        for (int i = 0; i < 9; i++) {
+            step(snake, Direction.LEFT, false);
+        }
+        assertEquals(new Point(0, 10), snake.getHead());
+        snake.move(Direction.LEFT);
+        assertTrue(snake.getDead());
+        assertEquals(new Point(0, 10), snake.getHead());
+        assertEquals(2, snake.getBody().size());
+    }
+
+    @Test
     void snakeWrapsToTheOtherSideWithoutWalls() {
         Snake snake = new Snake(20, 20, true, obstacle);
         for (int i = 0; i < 11; i++) {

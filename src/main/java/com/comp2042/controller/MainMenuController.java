@@ -4,16 +4,13 @@ import com.comp2042.app.Main;
 import com.comp2042.app.ViewManager;
 import com.comp2042.model.Difficulty;
 import com.comp2042.model.Game;
+import com.comp2042.model.GameSession;
 import com.comp2042.model.Obstacle;
-import com.comp2042.model.Snake;
-import com.comp2042.model.coin.Coin;
 import com.comp2042.view.GameView;
-
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+
+import java.util.Random;
 
 public class MainMenuController {
 
@@ -22,51 +19,32 @@ public class MainMenuController {
     private static final boolean POWER_UP = true;
     private static final Difficulty DIFFICULTY = Difficulty.NORMAL;
 
-    private Scene gameScene;
-
     private ViewManager viewManager = Main.getViewManager();
 
     public void handleStart() {
         viewManager.initGameStage();
 
         Stage gameStage = viewManager.getGameStage();
-        launchSnake(gameStage);
-        gameStage.setScene(gameScene);
+        gameStage.setScene(launchSnake(gameStage));
         viewManager.getPrimaryStage().close();
         gameStage.show();
     }
 
-    private void launchSnake(Stage gameStage) {
+    /** Builds a new round and its window contents; ESC in the game comes back to this menu. */
+    private Scene launchSnake(Stage gameStage) {
         Game game = new Game(X_VALUE, Y_VALUE, POWER_UP, DIFFICULTY);
-        Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
-        Snake snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
-        Coin coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
-
+        GameSession session = new GameSession(game, new Obstacle(game.getWidth(), game.getHeight()), new Random());
         GameView gameView = new GameView(game);
-        GameController controller = new GameController(snek, coin, game, gameView, obstacle, gameStage);
 
-        StackPane gamePane = new StackPane();
-        gameScene = new Scene(gamePane, game.getWidth() * game.getMultiplier(), game.getHeight() * game.getMultiplier());
+        Runnable backToMenu = () -> {
+            viewManager.getPrimaryStage().show();
+            gameStage.close();
+        };
+        GameController controller = new GameController(session, gameView, gameStage, backToMenu);
 
+        Scene gameScene = new Scene(gameView.getRoot(), gameView.getWidth(), gameView.getHeight());
         gameScene.setOnKeyPressed(controller::handle);
-
-        gameView.makeScene(gameScene, snek, coin);
-        gamePane.getChildren().addAll(gameView.gridCanvas, gameView.gameOverLabel, gameView.gameWonLabel, gameView.scoreLabel);
-        gamePane.setPadding(new Insets(20));
-        gamePane.setAlignment(gameView.gameOverLabel, Pos.TOP_CENTER);
-        gamePane.setAlignment(gameView.gameWonLabel, Pos.TOP_CENTER);
-        gamePane.setAlignment(gameView.scoreLabel, Pos.BOTTOM_CENTER);
-    }
-
-    public ViewManager getViewManager() {
-        return viewManager;
-    }
-
-    public static int getxValue() {
-        return X_VALUE;
-    }
-
-    public static int getyValue() {
-        return Y_VALUE;
+        controller.start();
+        return gameScene;
     }
 }
