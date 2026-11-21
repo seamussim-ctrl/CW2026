@@ -74,6 +74,17 @@ public class Game {
         coinsToWin = width * height - START_LENGTH;
     }
 
+    /**
+     * Starts counting a new level: no coins eaten on it yet, and the board is full once every
+     * cell that is not a wall or the starting snake has been eaten. The score is kept.
+     *
+     * @param wallCells how many cells are walls on this level
+     */
+    public void startLevel(int wallCells) {
+        coinsEaten = 0;
+        coinsToWin = width * height - START_LENGTH - wallCells;
+    }
+
     /** @return the side of one cell in pixels when windowed */
     public double getCellSize() {
         return cellSize;

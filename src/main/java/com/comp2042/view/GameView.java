@@ -6,6 +6,7 @@ import com.comp2042.model.GameState;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
 import com.comp2042.model.coin.Coin;
+import com.comp2042.model.level.Level;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -31,6 +32,8 @@ public class GameView {
 
     private static final Color BACKGROUND_COLOR = Color.web("feffe4");
     private static final Color OBSTACLE_COLOR = Color.BLACK;
+    /** Level walls use the menu buttons' colour, so they look different from silver-coin obstacles. */
+    private static final Color WALL_COLOR = Color.web("55554b");
     private static final String CSS = "resources/views/styling.css";
 
     private final Game game;
@@ -41,6 +44,7 @@ public class GameView {
     private final Label gameOverLabel;
     private final Label gameWonLabel;
     private final Label scoreLabel;
+    private final Label readyLabel;
     private final StackPane root;
     private final SpriteRenderer sprites = new SpriteRenderer();
 
@@ -64,12 +68,14 @@ public class GameView {
         scoreLabel = label("Score: 0", "scoreLabel");
         scoreLabel.setFont(new Font("Arial", 20));
         scoreLabel.setVisible(true);
+        readyLabel = label("", "readyLabel");
 
-        root = new StackPane(gridCanvas, gameOverLabel, gameWonLabel, scoreLabel);
+        root = new StackPane(gridCanvas, gameOverLabel, gameWonLabel, scoreLabel, readyLabel);
         root.setPadding(new Insets(20));
         StackPane.setAlignment(gameOverLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(gameWonLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(scoreLabel, Pos.BOTTOM_CENTER);
+        StackPane.setAlignment(readyLabel, Pos.TOP_CENTER);
     }
 
     private static Label label(String text, String id) {
@@ -104,7 +110,37 @@ public class GameView {
         drawBoard(session.getCoin(), session.getSnake(), session.getObstacle());
         gameOverLabel.setVisible(session.getState() == GameState.OVER);
         gameWonLabel.setVisible(session.getState() == GameState.WON);
-        scoreLabel.setText("Score: " + game.getScorePoints());
+        scoreLabel.setText(statusText(session));
+        readyLabel.setText(readyText(session));
+        readyLabel.setVisible(session.getState() == GameState.READY);
+    }
+
+    /**
+     * The line under the board: the score, plus the level's progress on a campaign level.
+     *
+     * @param session the game
+     * @return e.g. "Score: 35" or "Score: 35   Box 3/8"
+     */
+    static String statusText(GameSession session) {
+        String score = "Score: " + session.getGame().getScorePoints();
+        Level level = session.getLevel();
+        if (level.isEndless()) {
+            return score;
+        }
+        return score + "   " + level.name() + " " + session.getCoinsThisLevel() + "/" + level.target();
+    }
+
+    /**
+     * The message shown while the game waits for the first arrow key.
+     *
+     * @param session the game
+     * @return e.g. "Pillars - press an arrow key"
+     */
+    static String readyText(GameSession session) {
+        if (session.getLevel().isEndless()) {
+            return "Press an arrow key";
+        }
+        return session.getLevel().name() + " - press an arrow key";
     }
 
     /**
@@ -147,8 +183,8 @@ public class GameView {
 
         drawSnake(snake);
 
-        gc.setFill(OBSTACLE_COLOR);
         for (Point point : obstacle.getObstacles()) {
+            gc.setFill(obstacle.isWall(point) ? WALL_COLOR : OBSTACLE_COLOR);
             gc.fillRect(point.x * game.getCellSize() * fullScale, point.y * game.getCellSize() * fullScale, game.getCellSize() * fullScale, game.getCellSize() * fullScale);
         }
     }

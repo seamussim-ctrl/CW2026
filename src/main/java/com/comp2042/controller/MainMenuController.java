@@ -6,20 +6,26 @@ import com.comp2042.model.Game;
 import com.comp2042.model.GameSession;
 import com.comp2042.model.GameSettings;
 import com.comp2042.model.Obstacle;
+import com.comp2042.model.level.Level;
+import com.comp2042.model.level.LevelFormatException;
+import com.comp2042.model.level.LevelLoader;
 import com.comp2042.view.GameView;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
+import java.util.List;
 import java.util.Random;
 
 /**
- * Controller for MainMenu.fxml: the player picks a difficulty and whether power-ups spawn,
- * and Start builds a game with those settings. The menu window is reused after ESC, so the
- * choices are still selected for the next game.
+ * Controller for MainMenu.fxml: the player picks a difficulty, a level (Classic or a campaign
+ * level to start from) and whether power-ups spawn, and Start builds a game with those
+ * settings. The menu window is reused after ESC, so the choices are still selected.
  */
 public class MainMenuController {
 
@@ -30,10 +36,14 @@ public class MainMenuController {
     @FXML
     private ToggleButton hardToggle;
     @FXML
+    private HBox levelRow;
+    @FXML
     private ToggleButton powerUpsToggle;
 
     private final ToggleGroup difficultyGroup = new ToggleGroup();
+    private final ToggleGroup levelGroup = new ToggleGroup();
     private final ViewManager viewManager;
+    private List<Level> campaign = List.of();
 
     /** @param viewManager switches between the menu and game windows */
     public MainMenuController(ViewManager viewManager) {
@@ -44,25 +54,60 @@ public class MainMenuController {
     @FXML
     private void initialize() {
         GameSettings defaults = GameSettings.defaults();
-        bind(easyToggle, Difficulty.EASY);
-        bind(normalToggle, Difficulty.NORMAL);
-        bind(hardToggle, Difficulty.HARD);
-        // a difficulty must always be chosen, so clicking the selected one does not clear it
-        difficultyGroup.selectedToggleProperty().addListener((obs, old, now) -> {
-            if (now == null) {
-                old.setSelected(true);
-            }
-        });
-        for (Toggle t : difficultyGroup.getToggles()) {
-            t.setSelected(t.getUserData() == defaults.difficulty());
+        bind(easyToggle, difficultyGroup, Difficulty.EASY);
+        bind(normalToggle, difficultyGroup, Difficulty.NORMAL);
+        bind(hardToggle, difficultyGroup, Difficulty.HARD);
+        selectByData(difficultyGroup, defaults.difficulty());
+
+        loadCampaign();
+        addLevelButton("Classic", GameSettings.CLASSIC, "The original game: no walls, play until the board is full");
+        for (int i = 0; i < campaign.size(); i++) {
+            Level level = campaign.get(i);
+            addLevelButton(String.valueOf(i + 1), i + 1, level.name() + ": eat " + level.target() + " coins");
         }
+        selectByData(levelGroup, defaults.startLevel());
+
         powerUpsToggle.setSelected(defaults.powerUps());
         handlePowerUps();
     }
 
-    private void bind(ToggleButton button, Difficulty difficulty) {
-        button.setUserData(difficulty);
-        button.setToggleGroup(difficultyGroup);
+    /** Reads the campaign; if a level file is broken the menu still offers Classic. */
+    private void loadCampaign() {
+        try {
+            campaign = LevelLoader.campaign(GameSettings.BOARD_SIZE);
+        } catch (LevelFormatException e) {
+            System.err.println("Levels not available: " + e.getMessage());
+            campaign = List.of();
+        }
+    }
+
+    private void addLevelButton(String text, int startLevel, String tooltip) {
+        ToggleButton button = new ToggleButton(text);
+        button.getStyleClass().add("option");
+        button.setTooltip(new Tooltip(tooltip));
+        button.setId(startLevel == GameSettings.CLASSIC ? "levelClassic" : "level" + startLevel);
+        bind(button, levelGroup, startLevel);
+        levelRow.getChildren().add(button);
+    }
+
+    /** Puts a button in a group that always keeps one button selected. */
+    private static void bind(ToggleButton button, ToggleGroup group, Object value) {
+        button.setUserData(value);
+        button.setToggleGroup(group);
+        if (group.getToggles().size() == 1) {
+            // clicking the selected button would clear the group; select it again instead
+            group.selectedToggleProperty().addListener((obs, old, now) -> {
+                if (now == null) {
+                    old.setSelected(true);
+                }
+            });
+        }
+    }
+
+    private static void selectByData(ToggleGroup group, Object value) {
+        for (Toggle t : group.getToggles()) {
+            t.setSelected(t.getUserData().equals(value));
+        }
     }
 
     /** Called by the power-ups button: shows On or Off. */
@@ -74,7 +119,8 @@ public class MainMenuController {
     /** @return the settings the buttons show now */
     private GameSettings chosenSettings() {
         Difficulty difficulty = (Difficulty) difficultyGroup.getSelectedToggle().getUserData();
-        return new GameSettings(difficulty, powerUpsToggle.isSelected());
+        int startLevel = (Integer) levelGroup.getSelectedToggle().getUserData();
+        return new GameSettings(difficulty, powerUpsToggle.isSelected(), startLevel);
     }
 
     /** Called by the Start button. */
@@ -84,13 +130,14 @@ public class MainMenuController {
     }
 
     /**
-     * Builds a round with the given settings and opens the game window.
+     * Builds a game with the given settings and opens the game window.
      *
      * @param settings what the player chose
      */
     private void startGame(GameSettings settings) {
         Game game = settings.newGame();
-        GameSession session = new GameSession(game, new Obstacle(game.getWidth(), game.getHeight()), new Random());
+        Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
+        GameSession session = new GameSession(game, obstacle, new Random(), settings.levels(campaign));
         GameView gameView = new GameView(game);
 
         Scene gameScene = new Scene(gameView.getRoot(), gameView.getWidth(), gameView.getHeight());
