@@ -3,14 +3,19 @@ package com.comp2042.model;
 import com.comp2042.model.coin.Coin;
 import com.comp2042.model.coin.CoinEffects;
 import com.comp2042.model.coin.CoinFactory;
+import com.comp2042.model.level.Level;
 
 import java.awt.Point;
 import java.util.List;
 import java.util.Random;
 
 /**
- * One round of Snake: the snake, the coin, the obstacles, the direction the player chose and
- * the {@link GameState}. {@link #tick()} plays one step of the game.
+ * One game of Snake: the snake, the coin, the obstacles, the direction the player chose, the
+ * level being played and the {@link GameState}. {@link #tick()} plays one step of the game.
+ * <p>
+ * A game plays its levels in order: reaching a level's coin target starts the next one
+ * (score kept, new snake, the next walls), and finishing the last level wins. The Classic
+ * level has no target, so it is played until the board is full, like the original game.
  * <p>
  * This logic used to live in a lambda inside {@code GameController}'s Timeline, mixed with
  * drawing and key handling, so it could not be tested without running JavaFX. Here it is
@@ -22,7 +27,10 @@ public class GameSession {
     private final Obstacle obstacle;
     private final Random rnd;
     private final CoinFactory coins;
+    private final List<Level> levels;
 
+    private int levelIndex;
+    private int coinsThisLevel;
     private Snake snake;
     private Coin coin;
     private Direction direction;
@@ -31,24 +39,48 @@ public class GameSession {
     private GameState state;
 
     /**
-     * Starts a round, waiting for the first arrow key.
+     * Starts a Classic game (no walls, no target), waiting for the first arrow key.
      *
      * @param game     board size, difficulty and score
      * @param obstacle the obstacle set for this board
      * @param rnd      random generator for coins and obstacles (tests pass a seeded one)
      */
     public GameSession(Game game, Obstacle obstacle, Random rnd) {
+        this(game, obstacle, rnd, List.of(Level.CLASSIC));
+    }
+
+    /**
+     * Starts a game that plays the given levels in order, waiting for the first arrow key.
+     *
+     * @param game     board size, difficulty and score
+     * @param obstacle the obstacle set for this board
+     * @param rnd      random generator for coins and obstacles (tests pass a seeded one)
+     * @param levels   the levels to play, at least one
+     */
+    public GameSession(Game game, Obstacle obstacle, Random rnd, List<Level> levels) {
+        if (levels.isEmpty()) {
+            throw new IllegalArgumentException("a game needs at least one level");
+        }
         this.game = game;
         this.obstacle = obstacle;
         this.rnd = rnd;
         this.coins = new CoinFactory(game.isPowerUp(), rnd);
+        this.levels = List.copyOf(levels);
         reset();
     }
 
-    /** Starts the round again: new snake and coin, no obstacles, score 0, waiting for a key (TAB). */
+    /** Starts the game again from its first level with score 0, waiting for a key (TAB). */
     public void reset() {
-        obstacle.reset();
         game.resetScore();
+        levelIndex = 0;
+        startLevel();
+    }
+
+    /** Sets up the current level: its walls, a new snake and coin, waiting for an arrow key. */
+    private void startLevel() {
+        obstacle.setWalls(getLevel().walls());
+        game.startLevel(getLevel().walls().size());
+        coinsThisLevel = 0;
         snake = new Snake(game.getWidth(), game.getHeight(), game.wrapsAround(), obstacle);
         coin = coins.red(game.getWidth(), game.getHeight(), occupiedCells());
         direction = Direction.LEFT;
@@ -99,11 +131,22 @@ public class GameSession {
         if (snake.ateCoin(coin)) {
             applyCoin();
             game.incScore();
-            if (game.gameWon()) {
-                state = GameState.WON;
+            coinsThisLevel++;
+            if (getLevel().isComplete(coinsThisLevel) || game.gameWon()) {
+                finishLevel();
                 return;
             }
             newCoin();
+        }
+    }
+
+    /** Moves on to the next level, or wins the game after the last one. */
+    private void finishLevel() {
+        if (levelIndex + 1 < levels.size()) {
+            levelIndex++;
+            startLevel();
+        } else {
+            state = GameState.WON;
         }
     }
 
@@ -120,7 +163,7 @@ public class GameSession {
     /** Puts the next coin on a free cell; a full board means the round is won. */
     private void newCoin() {
         coin = coins.next(game.getWidth(), game.getHeight(), occupiedCells(),
-                !obstacle.getObstacles().isEmpty());
+                obstacle.hasPlacedObstacles());
         if (coin == null) {
             state = GameState.WON;
         }
@@ -156,8 +199,9 @@ public class GameSession {
 
         @Override
         public void addObstacles() {
+            int before = obstacle.getObstacles().size();
             obstacle.newObstacles(snake, coin, rnd.nextInt(game.getWidth() * game.getHeight() / 20) + 3);
-            game.decMaxScore(obstacle.getObstacles().size());
+            game.decMaxScore(obstacle.getObstacles().size() - before);
         }
     };
 
@@ -173,6 +217,21 @@ public class GameSession {
     /** @return moves per second right now: the difficulty's speed plus any rainbow bonus */
     public double currentSpeed() {
         return game.getSpeed() + speedBonus;
+    }
+
+    /** @return the level being played */
+    public Level getLevel() {
+        return levels.get(levelIndex);
+    }
+
+    /** @return the level's position in this game, from 1 */
+    public int getLevelNumber() {
+        return levelIndex + 1;
+    }
+
+    /** @return coins eaten on the current level */
+    public int getCoinsThisLevel() {
+        return coinsThisLevel;
     }
 
     public GameState getState() {

@@ -4,16 +4,23 @@ import com.comp2042.model.coin.Coin;
 
 import java.awt.Point;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Random;
 
-/** The obstacle cells on the board. A silver coin adds a batch; the snake dies if it hits one. */
+/**
+ * The cells that kill the snake: the level's walls, plus any obstacles a silver coin adds.
+ * Walls stay for the whole level; {@link #reset()} only removes the added obstacles.
+ */
 public class Obstacle {
 
     /** No more batches are added once the board has more obstacles than this. */
     private static final int MAX_OBSTACLES = 50;
 
     private final List<Point> obstacles = new ArrayList<>();
+    private final Set<Point> walls = new HashSet<>();
     private final int width;
     private final int height;
     private final Random rnd;
@@ -48,7 +55,7 @@ public class Obstacle {
      * @param amount how many obstacles to add
      */
     public void newObstacles(Snake snake, Coin coin, int amount) {
-        if (obstacles.size() > MAX_OBSTACLES) {
+        if (obstacles.size() - walls.size() > MAX_OBSTACLES) {
             return;
         }
         // never ask for more obstacles than there are free cells, or the loop below never ends
@@ -66,13 +73,38 @@ public class Obstacle {
         }
     }
 
-    /** @return the obstacle cells (the list itself, so tests can place obstacles by hand) */
+    /**
+     * Replaces the walls with a level's walls and removes every added obstacle.
+     *
+     * @param levelWalls the new level's walls
+     */
+    public void setWalls(Collection<Point> levelWalls) {
+        walls.clear();
+        walls.addAll(levelWalls);
+        reset();
+    }
+
+    /**
+     * @param cell a cell on the board
+     * @return true if the cell is one of the level's walls (drawn differently from obstacles)
+     */
+    public boolean isWall(Point cell) {
+        return walls.contains(cell);
+    }
+
+    /** @return true if a silver coin has added obstacles on top of the walls */
+    public boolean hasPlacedObstacles() {
+        return obstacles.size() > walls.size();
+    }
+
+    /** @return every blocked cell, walls included (the list itself, so tests can place obstacles by hand) */
     public List<Point> getObstacles() {
         return obstacles;
     }
 
-    /** Removes every obstacle (new round). */
+    /** Removes every added obstacle; the walls stay. */
     public void reset() {
         obstacles.clear();
+        obstacles.addAll(walls);
     }
 }

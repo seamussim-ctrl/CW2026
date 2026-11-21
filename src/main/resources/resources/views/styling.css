@@ -97,3 +97,15 @@
     -fx-font-size: 11;
     -fx-text-fill: #888888;
 }
+
+#readyLabel {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 14;
+    -fx-text-fill: #55554b;
+}
+
+/* In-game messages sit on top of the board; a plate in the board colour keeps them readable over walls */
+#gameOverLabel, #gameWonLabel, #scoreLabel, #readyLabel {
+    -fx-background-color: rgba(254, 255, 228, 0.9);
+    -fx-padding: 2 8 2 8;
+}
