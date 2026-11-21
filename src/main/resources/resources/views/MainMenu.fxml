@@ -3,14 +3,35 @@
 <?import java.net.URL?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
 
 <AnchorPane id="backgroundPane" maxHeight="400.0" maxWidth="550.0" minHeight="400.0" minWidth="550.0" prefHeight="400.0" prefWidth="550.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.comp2042.controller.MainMenuController">
     <stylesheets>
         <URL value="@styling.css" />
     </stylesheets>
     <children>
-        <Label id="title" alignment="CENTER" contentDisplay="CENTER" layoutY="110.0" prefHeight="35.0" prefWidth="550.0" text="Snake Game" textAlignment="CENTER" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
-        <Button fx:id="btn_start" layoutY="180.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Start" textFill="WHITE" AnchorPane.leftAnchor="217.5" />
+        <Label id="title" alignment="CENTER" contentDisplay="CENTER" layoutY="55.0" prefHeight="35.0" prefWidth="550.0" text="Snake Game" textAlignment="CENTER" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+
+        <Label alignment="CENTER" layoutY="125.0" styleClass="menuLabel" text="Difficulty" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+        <HBox alignment="CENTER" layoutY="150.0" spacing="8.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+            <children>
+                <ToggleButton fx:id="easyToggle" mnemonicParsing="false" styleClass="option" text="Easy" />
+                <ToggleButton fx:id="normalToggle" mnemonicParsing="false" styleClass="option" text="Normal" />
+                <ToggleButton fx:id="hardToggle" mnemonicParsing="false" styleClass="option" text="Hard" />
+            </children>
+        </HBox>
+
+        <Label alignment="CENTER" layoutY="200.0" styleClass="menuLabel" text="Power-ups" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+        <HBox alignment="CENTER" layoutY="225.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+            <children>
+                <ToggleButton fx:id="powerUpsToggle" mnemonicParsing="false" onAction="#handlePowerUps" styleClass="option" text="On" />
+            </children>
+        </HBox>
+
+        <Button fx:id="btn_start" layoutY="295.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Start" textFill="WHITE" AnchorPane.leftAnchor="217.5" />
+
+        <Label alignment="CENTER" layoutY="362.0" styleClass="hint" text="Arrows move   P pause   TAB restart   ESC menu   +/- fullscreen" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
     </children>
 </AnchorPane>
