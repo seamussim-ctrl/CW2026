@@ -148,7 +148,7 @@ public class GameView {
      * @return e.g. "Score: 35" or "Score: 35   Box 3/8"
      */
     static String statusText(GameSession session) {
-        String score = "Score: " + session.getGame().getScorePoints();
+        String score = "Score: " + session.getGame().getScorePoints() + (session.isFlipOnEat() ? "  Flip" : "");
         Level level = session.getLevel();
         if (level.isEndless()) {
             return score;

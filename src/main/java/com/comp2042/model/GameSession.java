@@ -29,6 +29,8 @@ public class GameSession {
     private final Random rnd;
     private final CoinFactory coins;
     private final List<Level> levels;
+    /** Flip mode: every coin eaten turns the snake around. */
+    private final boolean flipOnEat;
 
     private int levelIndex;
     private int coinsThisLevel;
@@ -60,6 +62,20 @@ public class GameSession {
      * @param levels   the levels to play, at least one
      */
     public GameSession(Game game, Obstacle obstacle, Random rnd, List<Level> levels) {
+        this(game, obstacle, rnd, levels, false);
+    }
+
+    /**
+     * Starts a game that plays the given levels in order, optionally in Flip mode.
+     *
+     * @param game      board size, difficulty and score
+     * @param obstacle  the obstacle set for this board
+     * @param rnd       random generator for coins and obstacles (tests pass a seeded one)
+     * @param levels    the levels to play, at least one
+     * @param flipOnEat true for Flip mode: each coin eaten swaps the snake's head and tail
+     */
+    public GameSession(Game game, Obstacle obstacle, Random rnd, List<Level> levels, boolean flipOnEat) {
+        this.flipOnEat = flipOnEat;
         if (levels.isEmpty()) {
             throw new IllegalArgumentException("a game needs at least one level");
         }
@@ -158,12 +174,29 @@ public class GameSession {
             listeners.forEach(l -> l.coinEaten(eaten));
             game.incScore();
             coinsThisLevel++;
+            if (flipOnEat) {
+                flip();
+            }
             if (getLevel().isComplete(coinsThisLevel) || game.gameWon()) {
                 finishLevel();
                 return;
             }
             newCoin();
         }
+    }
+
+    /**
+     * Flip mode: the snake turns around and carries on from its old tail. The direction is
+     * set to the new heading, so the next arrow key is checked against the way it now goes.
+     */
+    private void flip() {
+        snake.reverse();
+        direction = snake.getHeading();
+    }
+
+    /** @return true if this game is in Flip mode */
+    public boolean isFlipOnEat() {
+        return flipOnEat;
     }
 
     /** Moves on to the next level, or wins the game after the last one. */

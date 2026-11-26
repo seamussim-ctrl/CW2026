@@ -27,10 +27,11 @@
         <!-- filled by MainMenuController: Classic plus one button per level in levels.txt -->
         <HBox fx:id="levelRow" alignment="CENTER" layoutY="189.0" spacing="8.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
 
-        <Label alignment="CENTER" layoutY="234.0" styleClass="menuLabel" text="Power-ups" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
-        <HBox alignment="CENTER" layoutY="257.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+        <Label alignment="CENTER" layoutY="234.0" styleClass="menuLabel" text="Options" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+        <HBox alignment="CENTER" layoutY="257.0" spacing="8.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
             <children>
-                <ToggleButton fx:id="powerUpsToggle" mnemonicParsing="false" onAction="#handlePowerUps" styleClass="option" text="On" />
+                <ToggleButton fx:id="powerUpsToggle" mnemonicParsing="false" onAction="#handlePowerUps" styleClass="option" text="Power-ups On" />
+                <ToggleButton fx:id="flipToggle" mnemonicParsing="false" onAction="#handleFlip" styleClass="option" text="Flip Off" />
             </children>
         </HBox>
 

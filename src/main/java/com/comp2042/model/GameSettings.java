@@ -13,8 +13,9 @@ import java.util.Objects;
  * @param powerUps   true if power-up coins can spawn
  * @param startLevel {@link #CLASSIC} for the original endless game, or the campaign level to
  *                   start from (1 = the first level)
+ * @param flip       Flip mode: every coin eaten swaps the snake's head and tail
  */
-public record GameSettings(Difficulty difficulty, boolean powerUps, int startLevel) {
+public record GameSettings(Difficulty difficulty, boolean powerUps, int startLevel, boolean flip) {
 
     /** Board size in cells; every level is this size so the window never changes size. */
     public static final int BOARD_SIZE = 20;
@@ -31,18 +32,18 @@ public record GameSettings(Difficulty difficulty, boolean powerUps, int startLev
 
     /** @return Normal, power-ups on, Classic: what the game always used before the menu had options */
     public static GameSettings defaults() {
-        return new GameSettings(Difficulty.NORMAL, true, CLASSIC);
+        return new GameSettings(Difficulty.NORMAL, true, CLASSIC, false);
     }
 
     /**
-     * Which best score this game competes for: one per difficulty and level choice,
+     * Which best score this game competes for: one per difficulty, level choice and mode,
      * because a Hard campaign score cannot be compared with an Easy Classic one.
      *
-     * @return e.g. "NORMAL.classic" or "HARD.level2"
+     * @return e.g. "NORMAL.classic", "HARD.level2" or "EASY.classic.flip"
      */
     public String scoreKey() {
         String levelPart = startLevel == CLASSIC ? "classic" : "level" + startLevel;
-        return difficulty.name() + "." + levelPart;
+        return difficulty.name() + "." + levelPart + (flip ? ".flip" : "");
     }
 
     /** @return a new game on a {@link #BOARD_SIZE} square board with these settings */
