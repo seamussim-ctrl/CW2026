@@ -5,6 +5,7 @@ import com.comp2042.model.Difficulty;
 import com.comp2042.model.Game;
 import com.comp2042.model.GameSession;
 import com.comp2042.model.GameState;
+import com.comp2042.model.HighScores;
 import com.comp2042.model.Obstacle;
 import com.comp2042.view.GameView;
 import javafx.scene.input.KeyCode;
@@ -12,7 +13,9 @@ import javafx.scene.input.KeyEvent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,6 +28,9 @@ class GameControllerTest {
     private GameController controller;
     private boolean wentBackToMenu;
 
+    @TempDir
+    Path dir;
+
     @BeforeAll
     static void startFx() {
         FxToolkit.start();
@@ -34,7 +40,9 @@ class GameControllerTest {
     void setUp() {
         Game game = new Game(20, 20, false, Difficulty.NORMAL);
         session = new GameSession(game, new Obstacle(20, 20), new Random(1));
-        controller = new GameController(session, new GameView(game), null, () -> wentBackToMenu = true);
+        HighScores scores = new HighScores(dir.resolve("highscores.properties"));
+        controller = new GameController(session, new GameView(game), null, () -> wentBackToMenu = true,
+                scores, "NORMAL.classic");
     }
 
     private void press(KeyCode code) {

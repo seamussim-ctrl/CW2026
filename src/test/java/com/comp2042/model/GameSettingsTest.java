@@ -53,6 +53,15 @@ class GameSettingsTest {
     }
 
     @Test
+    void eachDifficultyAndLevelChoiceHasItsOwnScoreKey() {
+        assertEquals("NORMAL.classic", GameSettings.defaults().scoreKey());
+        assertEquals("HARD.level2", new GameSettings(Difficulty.HARD, true, 2).scoreKey());
+        // power-ups do not split the scores
+        assertEquals(new GameSettings(Difficulty.EASY, true, 1).scoreKey(),
+                new GameSettings(Difficulty.EASY, false, 1).scoreKey());
+    }
+
+    @Test
     void negativeLevelIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new GameSettings(Difficulty.NORMAL, true, -1));
     }

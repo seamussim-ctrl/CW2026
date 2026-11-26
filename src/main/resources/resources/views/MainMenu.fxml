@@ -34,8 +34,9 @@
             </children>
         </HBox>
 
-        <Button fx:id="btn_start" layoutY="310.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Start" textFill="WHITE" AnchorPane.leftAnchor="217.5" />
+        <Button fx:id="btn_start" layoutY="302.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Start" textFill="WHITE" AnchorPane.leftAnchor="217.5" />
 
-        <Label alignment="CENTER" layoutY="368.0" styleClass="hint" text="Arrows move   P pause   TAB restart   ESC menu   +/- fullscreen" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+        <Label fx:id="bestLabel" alignment="CENTER" layoutY="352.0" styleClass="menuLabel" text="Best: 0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+        <Label alignment="CENTER" layoutY="376.0" styleClass="hint" text="Arrows move   P pause   TAB restart   ESC menu   +/- fullscreen" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
     </children>
 </AnchorPane>

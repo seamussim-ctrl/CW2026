@@ -34,6 +34,17 @@ public record GameSettings(Difficulty difficulty, boolean powerUps, int startLev
         return new GameSettings(Difficulty.NORMAL, true, CLASSIC);
     }
 
+    /**
+     * Which best score this game competes for: one per difficulty and level choice,
+     * because a Hard campaign score cannot be compared with an Easy Classic one.
+     *
+     * @return e.g. "NORMAL.classic" or "HARD.level2"
+     */
+    public String scoreKey() {
+        String levelPart = startLevel == CLASSIC ? "classic" : "level" + startLevel;
+        return difficulty.name() + "." + levelPart;
+    }
+
     /** @return a new game on a {@link #BOARD_SIZE} square board with these settings */
     public Game newGame() {
         return new Game(BOARD_SIZE, BOARD_SIZE, powerUps, difficulty);
