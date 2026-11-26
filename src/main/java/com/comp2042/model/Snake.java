@@ -98,6 +98,32 @@ public class Snake {
         return eaten;
     }
 
+    /**
+     * Turns the snake around: the tail becomes the head and the head becomes the tail, and the
+     * snake now heads away from its old tail (the Flip mode's twist). Body parts keep their
+     * cells, so the snake does not move; only which end leads changes.
+     */
+    public void reverse() {
+        // the whole snake from tail to head is body[0..n-1] then head; read it backwards
+        Point oldHead = new Point(head);
+        Point newHead = body.get(0);
+        Point behindNewHead = body.size() > 1 ? body.get(1) : oldHead;
+
+        List<Point> reversed = new ArrayList<>();
+        reversed.add(oldHead);
+        for (int i = body.size() - 1; i >= 1; i--) {
+            reversed.add(body.get(i));
+        }
+        body.clear();
+        body.addAll(reversed);
+        head.setLocation(newHead);
+
+        Direction away = Direction.between(behindNewHead, newHead, width, height);
+        if (away != null) {
+            heading = away;
+        }
+    }
+
     private boolean isOffBoard() {
         return head.x < 0 || head.y < 0 || head.x >= width || head.y >= height;
     }

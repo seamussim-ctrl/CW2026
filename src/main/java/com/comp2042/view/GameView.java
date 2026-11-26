@@ -15,6 +15,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
@@ -25,8 +26,8 @@ import java.awt.Point;
 import java.util.List;
 
 /**
- * Draws a {@link GameSession}: the board, coin, snake and obstacles on a canvas, with the
- * score and a GAME OVER / YOU WON! message on top. Builds its own pane, so other classes
+ * Draws a {@link GameSession}: the board, coin, snake and obstacles on a canvas, messages
+ * (GAME OVER, YOU WON!, PAUSED) on top of it, and the score in a bar underneath. Builds its own pane, so other classes
  * only see {@link #getRoot()} instead of reaching into public canvas and label fields.
  */
 public class GameView {
@@ -36,6 +37,8 @@ public class GameView {
     /** Level walls use the menu buttons' colour, so they look different from silver-coin obstacles. */
     private static final Color WALL_COLOR = Color.web("55554b");
     private static final String CSS = "resources/views/styling.css";
+    /** Height of the bar under the board that shows the score. */
+    private static final double STATUS_BAR_HEIGHT = 30;
 
     private final Game game;
     private final double initX;
@@ -47,8 +50,8 @@ public class GameView {
     private final Label scoreLabel;
     private final Label readyLabel;
     private final Label pausedLabel;
-    private final Label mutedLabel;
-    private final StackPane root;
+    private boolean muted = false;
+    private final VBox root;
     private final SpriteRenderer sprites = new SpriteRenderer();
 
     private double fullScale = 1;
@@ -69,20 +72,31 @@ public class GameView {
         gameOverLabel = label("GAME OVER", "gameOverLabel");
         gameWonLabel = label("YOU WON!", "gameWonLabel");
         scoreLabel = label("Score: 0", "scoreLabel");
-        scoreLabel.setFont(new Font("Arial", 20));
         scoreLabel.setVisible(true);
         readyLabel = label("", "readyLabel");
         pausedLabel = label("PAUSED\nP to carry on", "pausedLabel");
-        mutedLabel = label("Sound off", "mutedLabel");
 
-        root = new StackPane(gridCanvas, gameOverLabel, gameWonLabel, scoreLabel, readyLabel, pausedLabel, mutedLabel);
-        root.setPadding(new Insets(20));
+        // messages float over the board; the score has its own bar below it so it never hides a coin
+        StackPane board = new StackPane(gridCanvas, gameOverLabel, gameWonLabel, readyLabel, pausedLabel);
         StackPane.setAlignment(gameOverLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(gameWonLabel, Pos.TOP_CENTER);
-        StackPane.setAlignment(scoreLabel, Pos.BOTTOM_CENTER);
         StackPane.setAlignment(readyLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(pausedLabel, Pos.CENTER);
-        StackPane.setAlignment(mutedLabel, Pos.TOP_RIGHT);
+        StackPane.setMargin(gameOverLabel, new Insets(20, 0, 0, 0));
+        StackPane.setMargin(gameWonLabel, new Insets(20, 0, 0, 0));
+        StackPane.setMargin(readyLabel, new Insets(10, 0, 0, 0));
+
+        StackPane statusBar = new StackPane(scoreLabel);
+        statusBar.setId("statusBar");
+        statusBar.getStylesheets().add(CSS);
+        statusBar.setMinHeight(STATUS_BAR_HEIGHT);
+        statusBar.setPrefHeight(STATUS_BAR_HEIGHT);
+        statusBar.setMaxHeight(STATUS_BAR_HEIGHT);
+
+        root = new VBox(board, statusBar);
+        root.setAlignment(Pos.CENTER);
+        root.setId("gameRoot");
+        root.getStylesheets().add(CSS);
     }
 
     private static Label label(String text, String id) {
@@ -104,9 +118,9 @@ public class GameView {
         return initX;
     }
 
-    /** @return the height of the board in pixels when windowed */
+    /** @return the height of the board plus the score bar in pixels when windowed */
     public double getHeight() {
-        return initY;
+        return initY + STATUS_BAR_HEIGHT;
     }
 
     /**
@@ -130,15 +144,15 @@ public class GameView {
         drawBoard(session.getCoin(), session.getSnake(), session.getObstacle());
         gameOverLabel.setVisible(session.getState() == GameState.OVER);
         gameWonLabel.setVisible(session.getState() == GameState.WON);
-        scoreLabel.setText(statusText(session));
+        scoreLabel.setText(statusText(session) + (muted ? "   Sound off" : ""));
         readyLabel.setText(readyText(session));
         readyLabel.setVisible(session.getState() == GameState.READY);
         pausedLabel.setVisible(session.getState() == GameState.PAUSED);
     }
 
-    /** @param muted true to show that the sound is off */
+    /** @param muted true to show in the score bar that the sound is off */
     public void setMuted(boolean muted) {
-        mutedLabel.setVisible(muted);
+        this.muted = muted;
     }
 
     /**
@@ -148,7 +162,7 @@ public class GameView {
      * @return e.g. "Score: 35" or "Score: 35   Box 3/8"
      */
     static String statusText(GameSession session) {
-        String score = "Score: " + session.getGame().getScorePoints();
+        String score = "Score: " + session.getGame().getScorePoints() + (session.isFlipOnEat() ? "  Flip" : "");
         Level level = session.getLevel();
         if (level.isEndless()) {
             return score;
@@ -178,7 +192,7 @@ public class GameView {
     public void setFullscreen(boolean fullScreen, Stage stage) {
         stage.setFullScreen(fullScreen);
 
-        double xScaling = Screen.getPrimary().getVisualBounds().getHeight() / initY;
+        double xScaling = (Screen.getPrimary().getVisualBounds().getHeight() - STATUS_BAR_HEIGHT) / initY;
         double yScaling = Screen.getPrimary().getVisualBounds().getWidth() / initX;
 
         if (fullScreen && !fullsize) {
@@ -198,7 +212,7 @@ public class GameView {
         String messageSize = fullScreen ? "-fx-font-size: 50;" : "-fx-font-size: 15;";
         gameOverLabel.setStyle(messageSize);
         gameWonLabel.setStyle(messageSize);
-        scoreLabel.setStyle(fullScreen ? "-fx-font-size: 35;" : "-fx-font-size: 15;");
+        scoreLabel.setStyle(fullScreen ? "-fx-font-size: 20;" : "");
     }
 
     private void drawBoard(Coin coin, Snake snake, Obstacle obstacle) {

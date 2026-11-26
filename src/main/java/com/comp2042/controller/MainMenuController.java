@@ -28,8 +28,8 @@ import java.util.Random;
 
 /**
  * Controller for MainMenu.fxml: the player picks a difficulty, a level (Classic or a campaign
- * level to start from) and whether power-ups spawn, and Start builds a game with those
- * settings. The menu window is reused after ESC, so the choices are still selected.
+ * level to start from), whether power-ups spawn and whether Flip mode is on, and Start builds
+ * a game with those settings. The menu window is reused after ESC, so the choices are still selected.
  */
 public class MainMenuController {
 
@@ -43,6 +43,8 @@ public class MainMenuController {
     private HBox levelRow;
     @FXML
     private ToggleButton powerUpsToggle;
+    @FXML
+    private ToggleButton flipToggle;
     @FXML
     private Label bestLabel;
 
@@ -78,6 +80,9 @@ public class MainMenuController {
 
         powerUpsToggle.setSelected(defaults.powerUps());
         handlePowerUps();
+        flipToggle.setSelected(defaults.flip());
+        flipToggle.setTooltip(new Tooltip("Flip: every coin turns the snake around, so the tail becomes the head"));
+        handleFlip();
 
         difficultyGroup.selectedToggleProperty().addListener((obs, old, now) -> showBest());
         levelGroup.selectedToggleProperty().addListener((obs, old, now) -> showBest());
@@ -86,7 +91,8 @@ public class MainMenuController {
 
     /** Shows the best score for the difficulty and level chosen now. */
     private void showBest() {
-        if (difficultyGroup.getSelectedToggle() == null || levelGroup.getSelectedToggle() == null) {
+        if (difficultyGroup.getSelectedToggle() == null || levelGroup.getSelectedToggle() == null
+                || bestLabel == null) {
             return; // mid-click: a group is about to be re-selected
         }
         bestLabel.setText("Best: " + highScores.best(chosenSettings().scoreKey()));
@@ -134,14 +140,21 @@ public class MainMenuController {
     /** Called by the power-ups button: shows On or Off. */
     @FXML
     private void handlePowerUps() {
-        powerUpsToggle.setText(powerUpsToggle.isSelected() ? "On" : "Off");
+        powerUpsToggle.setText(powerUpsToggle.isSelected() ? "Power-ups On" : "Power-ups Off");
+    }
+
+    /** Called by the flip button: shows On or Off, and the best score for that mode. */
+    @FXML
+    private void handleFlip() {
+        flipToggle.setText(flipToggle.isSelected() ? "Flip On" : "Flip Off");
+        showBest();
     }
 
     /** @return the settings the buttons show now */
     private GameSettings chosenSettings() {
         Difficulty difficulty = (Difficulty) difficultyGroup.getSelectedToggle().getUserData();
         int startLevel = (Integer) levelGroup.getSelectedToggle().getUserData();
-        return new GameSettings(difficulty, powerUpsToggle.isSelected(), startLevel);
+        return new GameSettings(difficulty, powerUpsToggle.isSelected(), startLevel, flipToggle.isSelected());
     }
 
     /** Called by the Start button. */
@@ -158,7 +171,7 @@ public class MainMenuController {
     private void startGame(GameSettings settings) {
         Game game = settings.newGame();
         Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
-        GameSession session = new GameSession(game, obstacle, new Random(), settings.levels(campaign));
+        GameSession session = new GameSession(game, obstacle, new Random(), settings.levels(campaign), settings.flip());
         GameView gameView = new GameView(game);
 
         Scene gameScene = new Scene(gameView.getRoot(), gameView.getWidth(), gameView.getHeight());

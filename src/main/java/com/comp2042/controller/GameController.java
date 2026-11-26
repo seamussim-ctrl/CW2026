@@ -105,6 +105,7 @@ public class GameController {
 
         if (event.getCode().equals(KeyCode.M)) {
             gameView.setMuted(sounds.toggleMute());
+            gameView.render(session);
         }
 
         if (event.getCode().equals(KeyCode.TAB)) {

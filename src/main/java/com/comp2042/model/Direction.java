@@ -1,5 +1,7 @@
 package com.comp2042.model;
 
+import java.awt.Point;
+
 /**
  * The four directions the snake can move in.
  * Replaces the 'U' / 'D' / 'L' / 'R' characters and the static {@code KeyCode} fields the
@@ -49,6 +51,38 @@ public enum Direction {
             default:
                 return LEFT;
         }
+    }
+
+    /**
+     * The direction of a one-cell step from {@code from} to {@code to}, counting a step
+     * across the board edge (when the snake wraps) as one cell too.
+     *
+     * @param from   the starting cell
+     * @param to     a cell next to it, possibly on the other side of the board
+     * @param width  board width in cells
+     * @param height board height in cells
+     * @return the direction of the step, or null if the cells are not neighbours
+     */
+    public static Direction between(Point from, Point to, int width, int height) {
+        int dx = wrapDelta(to.x - from.x, width);
+        int dy = wrapDelta(to.y - from.y, height);
+        for (Direction d : values()) {
+            if (d.dx == dx && d.dy == dy) {
+                return d;
+            }
+        }
+        return null;
+    }
+
+    /** Turns a difference of {@code size - 1} (a wrap across the edge) into a step of 1. */
+    private static int wrapDelta(int delta, int size) {
+        if (delta == size - 1) {
+            return -1;
+        }
+        if (delta == -(size - 1)) {
+            return 1;
+        }
+        return delta;
     }
 
     /**
