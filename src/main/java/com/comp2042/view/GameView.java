@@ -46,6 +46,8 @@ public class GameView {
     private final Label gameWonLabel;
     private final Label scoreLabel;
     private final Label readyLabel;
+    private final Label pausedLabel;
+    private final Label mutedLabel;
     private final StackPane root;
     private final SpriteRenderer sprites = new SpriteRenderer();
 
@@ -70,13 +72,17 @@ public class GameView {
         scoreLabel.setFont(new Font("Arial", 20));
         scoreLabel.setVisible(true);
         readyLabel = label("", "readyLabel");
+        pausedLabel = label("PAUSED\nP to carry on", "pausedLabel");
+        mutedLabel = label("Sound off", "mutedLabel");
 
-        root = new StackPane(gridCanvas, gameOverLabel, gameWonLabel, scoreLabel, readyLabel);
+        root = new StackPane(gridCanvas, gameOverLabel, gameWonLabel, scoreLabel, readyLabel, pausedLabel, mutedLabel);
         root.setPadding(new Insets(20));
         StackPane.setAlignment(gameOverLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(gameWonLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(scoreLabel, Pos.BOTTOM_CENTER);
         StackPane.setAlignment(readyLabel, Pos.TOP_CENTER);
+        StackPane.setAlignment(pausedLabel, Pos.CENTER);
+        StackPane.setAlignment(mutedLabel, Pos.TOP_RIGHT);
     }
 
     private static Label label(String text, String id) {
@@ -127,6 +133,12 @@ public class GameView {
         scoreLabel.setText(statusText(session));
         readyLabel.setText(readyText(session));
         readyLabel.setVisible(session.getState() == GameState.READY);
+        pausedLabel.setVisible(session.getState() == GameState.PAUSED);
+    }
+
+    /** @param muted true to show that the sound is off */
+    public void setMuted(boolean muted) {
+        mutedLabel.setVisible(muted);
     }
 
     /**

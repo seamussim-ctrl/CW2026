@@ -67,7 +67,7 @@ class GameSessionTest {
     void pauseStopsTheSnakeUntilTheNextArrowKey() {
         GameSession s = session(20, 20);
         s.steer(Direction.LEFT);
-        s.pause();
+        s.togglePause();
         assertEquals(GameState.PAUSED, s.getState());
         s.tick();
         assertEquals(new Point(10, 10), s.getSnake().getHead());
@@ -79,7 +79,7 @@ class GameSessionTest {
     @Test
     void pauseBeforeTheGameStartsDoesNothing() {
         GameSession s = session(20, 20);
-        s.pause();
+        s.togglePause();
         assertEquals(GameState.READY, s.getState());
     }
 

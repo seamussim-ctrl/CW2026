@@ -10,7 +10,9 @@ import com.comp2042.model.Obstacle;
 import com.comp2042.model.level.Level;
 import com.comp2042.model.level.LevelFormatException;
 import com.comp2042.model.level.LevelLoader;
+import com.comp2042.view.ClipSounds;
 import com.comp2042.view.GameView;
+import com.comp2042.view.Sounds;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
@@ -48,6 +50,8 @@ public class MainMenuController {
     private final ToggleGroup levelGroup = new ToggleGroup();
     private final ViewManager viewManager;
     private final HighScores highScores = HighScores.inUserHome();
+    /** One sound player for every game, so muting carries over to the next game. */
+    private final Sounds sounds = new ClipSounds();
     private List<Level> campaign = List.of();
 
     /** @param viewManager switches between the menu and game windows */
@@ -164,7 +168,7 @@ public class MainMenuController {
             viewManager.backToMenu();
         };
         GameController controller = new GameController(session, gameView, gameStage, backToMenu,
-                highScores, settings.scoreKey());
+                highScores, settings.scoreKey(), sounds);
         gameScene.setOnKeyPressed(controller::handle);
         controller.start();
     }
