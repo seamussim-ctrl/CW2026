@@ -1,9 +1,12 @@
 package com.comp2042.controller;
 
 import com.comp2042.model.Direction;
+import com.comp2042.model.GameListener;
 import com.comp2042.model.GameSession;
 import com.comp2042.model.HighScores;
+import com.comp2042.model.coin.Coin;
 import com.comp2042.view.GameView;
+import com.comp2042.view.Sounds;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -14,8 +17,9 @@ import javafx.util.Duration;
 
 /**
  * Runs a game window: a Timeline calls {@link GameSession#tick()} at the snake's speed and
- * redraws, and key presses are turned into session calls (arrows steer, P pauses, TAB
- * restarts, +/- switch fullscreen, ESC goes back to the menu).
+ * redraws, and key presses are turned into session calls (arrows steer, P pauses or carries on,
+ * M mutes, TAB restarts, +/- switch fullscreen, ESC goes back to the menu). It listens to the
+ * session to play the coin sound.
  */
 public class GameController {
     private final GameSession session;
@@ -24,6 +28,7 @@ public class GameController {
     private final Runnable backToMenu;
     private final HighScores highScores;
     private final String scoreKey;
+    private final Sounds sounds;
     /** True once this game's score has been recorded, so it is recorded only once. */
     private boolean scoreRecorded = false;
     /** The game loop: one {@link #step()} per beat. Its rate is the snake's speed in moves per second. */
@@ -36,15 +41,23 @@ public class GameController {
      * @param backToMenu what ESC does after this game's loop has stopped
      * @param highScores where the best scores are kept
      * @param scoreKey   which best score this game competes for
+     * @param sounds     plays the sound effects
      */
     public GameController(GameSession session, GameView gameView, Stage stage, Runnable backToMenu,
-                          HighScores highScores, String scoreKey) {
+                          HighScores highScores, String scoreKey, Sounds sounds) {
         this.session = session;
         this.gameView = gameView;
         this.stage = stage;
         this.backToMenu = backToMenu;
         this.highScores = highScores;
         this.scoreKey = scoreKey;
+        this.sounds = sounds;
+        session.addListener(new GameListener() {
+            @Override
+            public void coinEaten(Coin coin) {
+                sounds.coin();
+            }
+        });
         animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> step()));
         animation.setCycleCount(Animation.INDEFINITE);
         animation.setRate(session.currentSpeed());
@@ -70,6 +83,7 @@ public class GameController {
     /** Starts the game loop; the snake waits for the first arrow key. */
     public void start() {
         gameView.showBest(highScores.best(scoreKey), false);
+        gameView.setMuted(sounds.isMuted());
         gameView.render(session);
         animation.play();
     }
@@ -86,7 +100,11 @@ public class GameController {
         }
 
         if (event.getCode().equals(KeyCode.P)) {
-            session.pause();
+            session.togglePause();
+        }
+
+        if (event.getCode().equals(KeyCode.M)) {
+            gameView.setMuted(sounds.toggleMute());
         }
 
         if (event.getCode().equals(KeyCode.TAB)) {

@@ -6,6 +6,7 @@ import com.comp2042.model.coin.CoinFactory;
 import com.comp2042.model.level.Level;
 
 import java.awt.Point;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -37,6 +38,7 @@ public class GameSession {
     private boolean turnedThisTick;
     private double speedBonus;
     private GameState state;
+    private final List<GameListener> listeners = new ArrayList<>();
 
     /**
      * Starts a Classic game (no walls, no target), waiting for the first arrow key.
@@ -86,7 +88,7 @@ public class GameSession {
         direction = Direction.LEFT;
         turnedThisTick = false;
         speedBonus = 0;
-        state = GameState.READY;
+        setState(GameState.READY);
     }
 
     /**
@@ -100,17 +102,39 @@ public class GameSession {
         if (state.isFinished()) {
             return;
         }
-        state = GameState.RUNNING;
+        setState(GameState.RUNNING);
         if (!turnedThisTick && direction.canTurnTo(requested)) {
             direction = requested;
             turnedThisTick = true;
         }
     }
 
-    /** Stops the snake until the next arrow key (P). Does nothing unless the game is running. */
-    public void pause() {
+    /**
+     * P: pauses a running game, or carries on with a paused one (an arrow key also carries on).
+     * Does nothing before the game starts or after it ends.
+     */
+    public void togglePause() {
         if (state == GameState.RUNNING) {
-            state = GameState.PAUSED;
+            setState(GameState.PAUSED);
+        } else if (state == GameState.PAUSED) {
+            setState(GameState.RUNNING);
+        }
+    }
+
+    /**
+     * Registers a listener to be told about coins eaten and state changes.
+     *
+     * @param listener the listener
+     */
+    public void addListener(GameListener listener) {
+        listeners.add(listener);
+    }
+
+    /** Changes the state and tells the listeners, if it really changed. */
+    private void setState(GameState newState) {
+        if (newState != state) {
+            state = newState;
+            listeners.forEach(l -> l.stateChanged(newState));
         }
     }
 
@@ -125,11 +149,13 @@ public class GameSession {
         turnedThisTick = false;
         snake.move(direction);
         if (snake.isDead()) {
-            state = GameState.OVER;
+            setState(GameState.OVER);
             return;
         }
         if (snake.ateCoin(coin)) {
             applyCoin();
+            Coin eaten = coin;
+            listeners.forEach(l -> l.coinEaten(eaten));
             game.incScore();
             coinsThisLevel++;
             if (getLevel().isComplete(coinsThisLevel) || game.gameWon()) {
@@ -146,7 +172,7 @@ public class GameSession {
             levelIndex++;
             startLevel();
         } else {
-            state = GameState.WON;
+            setState(GameState.WON);
         }
     }
 
@@ -165,7 +191,7 @@ public class GameSession {
         coin = coins.next(game.getWidth(), game.getHeight(), occupiedCells(),
                 obstacle.hasPlacedObstacles());
         if (coin == null) {
-            state = GameState.WON;
+            setState(GameState.WON);
         }
     }
 
