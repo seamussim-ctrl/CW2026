@@ -17,6 +17,7 @@ import javafx.scene.image.Image;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 
@@ -83,6 +84,7 @@ public class GameView {
         label.setId(id);
         label.getStylesheets().add(CSS);
         label.setVisible(false);
+        label.setTextAlignment(TextAlignment.CENTER);
         return label;
     }
 
@@ -99,6 +101,18 @@ public class GameView {
     /** @return the height of the board in pixels when windowed */
     public double getHeight() {
         return initY;
+    }
+
+    /**
+     * Sets the line under GAME OVER / YOU WON!: the best score, or "New best!".
+     *
+     * @param best    the best score for this kind of game
+     * @param newBest true if this game just set it
+     */
+    public void showBest(int best, boolean newBest) {
+        String line = newBest ? "New best: " + best + "!" : "Best: " + best;
+        gameOverLabel.setText("GAME OVER\n" + line);
+        gameWonLabel.setText("YOU WON!\n" + line);
     }
 
     /**

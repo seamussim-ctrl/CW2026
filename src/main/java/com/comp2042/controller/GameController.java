@@ -2,6 +2,7 @@ package com.comp2042.controller;
 
 import com.comp2042.model.Direction;
 import com.comp2042.model.GameSession;
+import com.comp2042.model.HighScores;
 import com.comp2042.view.GameView;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
@@ -21,6 +22,10 @@ public class GameController {
     private final GameView gameView;
     private final Stage stage;
     private final Runnable backToMenu;
+    private final HighScores highScores;
+    private final String scoreKey;
+    /** True once this game's score has been recorded, so it is recorded only once. */
+    private boolean scoreRecorded = false;
     /** The game loop: one {@link #step()} per beat. Its rate is the snake's speed in moves per second. */
     private final Timeline animation;
 
@@ -29,12 +34,17 @@ public class GameController {
      * @param gameView   draws the round
      * @param stage      the game window (for fullscreen)
      * @param backToMenu what ESC does after this game's loop has stopped
+     * @param highScores where the best scores are kept
+     * @param scoreKey   which best score this game competes for
      */
-    public GameController(GameSession session, GameView gameView, Stage stage, Runnable backToMenu) {
+    public GameController(GameSession session, GameView gameView, Stage stage, Runnable backToMenu,
+                          HighScores highScores, String scoreKey) {
         this.session = session;
         this.gameView = gameView;
         this.stage = stage;
         this.backToMenu = backToMenu;
+        this.highScores = highScores;
+        this.scoreKey = scoreKey;
         animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> step()));
         animation.setCycleCount(Animation.INDEFINITE);
         animation.setRate(session.currentSpeed());
@@ -44,11 +54,22 @@ public class GameController {
     private void step() {
         session.tick();
         animation.setRate(session.currentSpeed());
+        recordScoreIfFinished();
         gameView.render(session);
+    }
+
+    /** When the game has just ended, saves the score if it is a best and shows the result. */
+    private void recordScoreIfFinished() {
+        if (session.getState().isFinished() && !scoreRecorded) {
+            scoreRecorded = true;
+            boolean newBest = highScores.submit(scoreKey, session.getGame().getScorePoints());
+            gameView.showBest(highScores.best(scoreKey), newBest);
+        }
     }
 
     /** Starts the game loop; the snake waits for the first arrow key. */
     public void start() {
+        gameView.showBest(highScores.best(scoreKey), false);
         gameView.render(session);
         animation.play();
     }
@@ -70,6 +91,8 @@ public class GameController {
 
         if (event.getCode().equals(KeyCode.TAB)) {
             session.reset();
+            scoreRecorded = false;
+            gameView.showBest(highScores.best(scoreKey), false);
             animation.setRate(session.currentSpeed());
         }
 

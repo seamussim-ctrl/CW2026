@@ -5,6 +5,7 @@ import com.comp2042.model.Difficulty;
 import com.comp2042.model.Game;
 import com.comp2042.model.GameSession;
 import com.comp2042.model.GameSettings;
+import com.comp2042.model.HighScores;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.level.Level;
 import com.comp2042.model.level.LevelFormatException;
@@ -12,6 +13,7 @@ import com.comp2042.model.level.LevelLoader;
 import com.comp2042.view.GameView;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
+import javafx.scene.control.Label;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
@@ -39,10 +41,13 @@ public class MainMenuController {
     private HBox levelRow;
     @FXML
     private ToggleButton powerUpsToggle;
+    @FXML
+    private Label bestLabel;
 
     private final ToggleGroup difficultyGroup = new ToggleGroup();
     private final ToggleGroup levelGroup = new ToggleGroup();
     private final ViewManager viewManager;
+    private final HighScores highScores = HighScores.inUserHome();
     private List<Level> campaign = List.of();
 
     /** @param viewManager switches between the menu and game windows */
@@ -69,6 +74,18 @@ public class MainMenuController {
 
         powerUpsToggle.setSelected(defaults.powerUps());
         handlePowerUps();
+
+        difficultyGroup.selectedToggleProperty().addListener((obs, old, now) -> showBest());
+        levelGroup.selectedToggleProperty().addListener((obs, old, now) -> showBest());
+        showBest();
+    }
+
+    /** Shows the best score for the difficulty and level chosen now. */
+    private void showBest() {
+        if (difficultyGroup.getSelectedToggle() == null || levelGroup.getSelectedToggle() == null) {
+            return; // mid-click: a group is about to be re-selected
+        }
+        bestLabel.setText("Best: " + highScores.best(chosenSettings().scoreKey()));
     }
 
     /** Reads the campaign; if a level file is broken the menu still offers Classic. */
@@ -142,7 +159,12 @@ public class MainMenuController {
 
         Scene gameScene = new Scene(gameView.getRoot(), gameView.getWidth(), gameView.getHeight());
         Stage gameStage = viewManager.showGame(gameScene);
-        GameController controller = new GameController(session, gameView, gameStage, viewManager::backToMenu);
+        Runnable backToMenu = () -> {
+            showBest(); // the game may have set a new best
+            viewManager.backToMenu();
+        };
+        GameController controller = new GameController(session, gameView, gameStage, backToMenu,
+                highScores, settings.scoreKey());
         gameScene.setOnKeyPressed(controller::handle);
         controller.start();
     }
