@@ -18,6 +18,16 @@ public class ClipSounds implements Sounds {
     private final AudioClip coinClip = load(COIN);
     private boolean muted = false;
 
+    /** Loads the sounds; sound starts switched on. */
+    public ClipSounds() {
+    }
+
+    /**
+     * Loads a sound from the classpath.
+     *
+     * @param resource the sound's path on the classpath
+     * @return the clip, or null if it cannot be loaded (the game then plays without it)
+     */
     private static AudioClip load(String resource) {
         URL url = ClipSounds.class.getResource(resource);
         if (url == null) {

@@ -8,6 +8,11 @@ public class RainbowCoin extends Coin {
     /** Moves per second added to the snake's speed. */
     public static final double SPEED_BONUS = 5;
 
+    /**
+     * Places a rainbow coin.
+     *
+     * @param pos the cell the coin sits on
+     */
     public RainbowCoin(Point pos) {
         super(pos);
     }

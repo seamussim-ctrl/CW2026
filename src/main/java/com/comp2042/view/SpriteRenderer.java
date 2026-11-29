@@ -17,13 +17,27 @@ class SpriteRenderer {
 
     private static final String SPRITE_FOLDER = "resources/views/res/";
 
+    /** Sprite for the head (faces up when unrotated). */
     final Image head = load("snakehead");
+    /** Sprite for a straight body part. */
     final Image body = load("snakebody");
+    /** Sprite for a bend. */
     final Image turn = load("snaketurnleft");
+    /** Sprite for the tail. */
     final Image tail = load("snaketail");
 
     private final Map<String, Image> coins = new HashMap<>();
 
+    /** Loads the snake sprites; coin sprites are loaded when first drawn. */
+    SpriteRenderer() {
+    }
+
+    /**
+     * Loads one sprite from the sprite folder.
+     *
+     * @param name the file name without ".png"
+     * @return the image
+     */
     private static Image load(String name) {
         return new Image(SPRITE_FOLDER + name + ".png");
     }

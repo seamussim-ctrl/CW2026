@@ -16,7 +16,11 @@ public enum GameState {
     /** Every free cell has been eaten. */
     WON;
 
-    /** @return true once the round has ended, won or lost */
+    /**
+     * Tells whether the round has ended, won or lost.
+     *
+     * @return true once the round has ended, won or lost
+     */
     public boolean isFinished() {
         return this == OVER || this == WON;
     }

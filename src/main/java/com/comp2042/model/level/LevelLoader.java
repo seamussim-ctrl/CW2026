@@ -37,6 +37,7 @@ public final class LevelLoader {
     private static final char FLOOR = '.';
     private static final int HEADER_LINES = 2;
 
+    /** Not used: every method is static. */
     private LevelLoader() {
     }
 
@@ -117,6 +118,11 @@ public final class LevelLoader {
     /**
      * The snake starts in the middle facing left (head, one body part, and the cell it moves
      * into first), so those cells must not be walls or the level is lost before it starts.
+     *
+     * @param file  the file's name, for the error message
+     * @param walls the level's walls
+     * @param size  the board's width and height
+     * @throws LevelFormatException if a wall is on a starting cell
      */
     private static void checkStartIsFree(String file, Set<Point> walls, int size) throws LevelFormatException {
         int x = size / 2;
@@ -129,7 +135,13 @@ public final class LevelLoader {
         }
     }
 
-    /** Reads a text file from the levels folder, line by line. */
+    /**
+     * Reads a text file from the levels folder, line by line.
+     *
+     * @param file the file's name in the levels folder
+     * @return its lines
+     * @throws LevelFormatException if the file is missing or cannot be read
+     */
     private static List<String> readResource(String file) throws LevelFormatException {
         InputStream in = LevelLoader.class.getResourceAsStream(FOLDER + file);
         if (in == null) {

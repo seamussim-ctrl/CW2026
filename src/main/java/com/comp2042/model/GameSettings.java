@@ -30,7 +30,11 @@ public record GameSettings(Difficulty difficulty, boolean powerUps, int startLev
         }
     }
 
-    /** @return Normal, power-ups on, Classic: what the game always used before the menu had options */
+    /**
+     * Returns Normal, power-ups on, Classic: what the game always used before the menu had options.
+     *
+     * @return Normal, power-ups on, Classic: what the game always used before the menu had options
+     */
     public static GameSettings defaults() {
         return new GameSettings(Difficulty.NORMAL, true, CLASSIC, false);
     }
@@ -46,7 +50,11 @@ public record GameSettings(Difficulty difficulty, boolean powerUps, int startLev
         return difficulty.name() + "." + levelPart + (flip ? ".flip" : "");
     }
 
-    /** @return a new game on a {@link #BOARD_SIZE} square board with these settings */
+    /**
+     * Returns a new game on a {@link #BOARD_SIZE} square board with these settings.
+     *
+     * @return a new game on a {@link #BOARD_SIZE} square board with these settings
+     */
     public Game newGame() {
         return new Game(BOARD_SIZE, BOARD_SIZE, powerUps, difficulty);
     }

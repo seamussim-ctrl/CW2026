@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"com.comp2042.app"},{"l":"com.comp2042.controller"},{"l":"com.comp2042.model"},{"l":"com.comp2042.model.coin"},{"l":"com.comp2042.model.level"},{"l":"com.comp2042.view"}];updateSearchResults();

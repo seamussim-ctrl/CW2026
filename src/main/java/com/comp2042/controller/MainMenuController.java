@@ -56,7 +56,11 @@ public class MainMenuController {
     private final Sounds sounds = new ClipSounds();
     private List<Level> campaign = List.of();
 
-    /** @param viewManager switches between the menu and game windows */
+    /**
+     * Creates the menu controller; called by the FXML loader through ViewManager.
+     *
+     * @param viewManager switches between the menu and game windows
+     */
     public MainMenuController(ViewManager viewManager) {
         this.viewManager = viewManager;
     }
@@ -108,6 +112,13 @@ public class MainMenuController {
         }
     }
 
+    /**
+     * Adds one button to the Level row.
+     *
+     * @param text       the button's text
+     * @param startLevel the level it starts from ({@link GameSettings#CLASSIC} for Classic)
+     * @param tooltip    what the level is, shown on hover
+     */
     private void addLevelButton(String text, int startLevel, String tooltip) {
         ToggleButton button = new ToggleButton(text);
         button.getStyleClass().add("option");
@@ -117,7 +128,13 @@ public class MainMenuController {
         levelRow.getChildren().add(button);
     }
 
-    /** Puts a button in a group that always keeps one button selected. */
+    /**
+     * Puts a button in a group that always keeps one button selected.
+     *
+     * @param button the button
+     * @param group  its group
+     * @param value  what the button stands for (a Difficulty or a level number)
+     */
     private static void bind(ToggleButton button, ToggleGroup group, Object value) {
         button.setUserData(value);
         button.setToggleGroup(group);
@@ -131,6 +148,12 @@ public class MainMenuController {
         }
     }
 
+    /**
+     * Selects the button of a group that stands for a value.
+     *
+     * @param group the group
+     * @param value the value to select
+     */
     private static void selectByData(ToggleGroup group, Object value) {
         for (Toggle t : group.getToggles()) {
             t.setSelected(t.getUserData().equals(value));
@@ -150,7 +173,11 @@ public class MainMenuController {
         showBest();
     }
 
-    /** @return the settings the buttons show now */
+    /**
+     * Returns the settings the buttons show now.
+     *
+     * @return the settings the buttons show now
+     */
     private GameSettings chosenSettings() {
         Difficulty difficulty = (Difficulty) difficultyGroup.getSelectedToggle().getUserData();
         int startLevel = (Integer) levelGroup.getSelectedToggle().getUserData();

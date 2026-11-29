@@ -35,6 +35,8 @@ public class GameController {
     private final Timeline animation;
 
     /**
+     * Wires a game window: the loop, the keys, the coin sound.
+     *
      * @param session    the round being played
      * @param gameView   draws the round
      * @param stage      the game window (for fullscreen)

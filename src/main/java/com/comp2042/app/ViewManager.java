@@ -24,7 +24,11 @@ public class ViewManager {
     private final Image snakeLogo = new Image("resources/views/res/SnakeLogoWhite.png");
     private Stage gameStage;
 
-    /** @param menuStage the window the menu is shown in (the one JavaFX starts with) */
+    /**
+     * Creates the window manager.
+     *
+     * @param menuStage the window the menu is shown in (the one JavaFX starts with)
+     */
     public ViewManager(Stage menuStage) {
         this.menuStage = menuStage;
     }

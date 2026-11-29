@@ -16,6 +16,10 @@ public interface Sounds {
      */
     boolean toggleMute();
 
-    /** @return true if the sound is off */
+    /**
+     * Tells whether the sound is off.
+     *
+     * @return true if the sound is off
+     */
     boolean isMuted();
 }

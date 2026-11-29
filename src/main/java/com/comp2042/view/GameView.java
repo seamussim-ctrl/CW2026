@@ -99,6 +99,13 @@ public class GameView {
         root.getStylesheets().add(CSS);
     }
 
+    /**
+     * Makes a hidden message label styled by the stylesheet.
+     *
+     * @param text the label's text
+     * @param id   its CSS id
+     * @return the label
+     */
     private static Label label(String text, String id) {
         Label label = new Label(text);
         label.setId(id);
@@ -108,17 +115,29 @@ public class GameView {
         return label;
     }
 
-    /** @return the pane holding the canvas and labels, to put in a Scene */
+    /**
+     * Returns the pane holding the canvas and labels, to put in a Scene.
+     *
+     * @return the pane holding the canvas and labels, to put in a Scene
+     */
     public Parent getRoot() {
         return root;
     }
 
-    /** @return the width of the board in pixels when windowed */
+    /**
+     * Returns the width of the board in pixels when windowed.
+     *
+     * @return the width of the board in pixels when windowed
+     */
     public double getWidth() {
         return initX;
     }
 
-    /** @return the height of the board plus the score bar in pixels when windowed */
+    /**
+     * Returns the height of the board plus the score bar in pixels when windowed.
+     *
+     * @return the height of the board plus the score bar in pixels when windowed
+     */
     public double getHeight() {
         return initY + STATUS_BAR_HEIGHT;
     }
@@ -150,7 +169,11 @@ public class GameView {
         pausedLabel.setVisible(session.getState() == GameState.PAUSED);
     }
 
-    /** @param muted true to show in the score bar that the sound is off */
+    /**
+     * Shows or hides "Sound off" in the score bar.
+     *
+     * @param muted true to show in the score bar that the sound is off
+     */
     public void setMuted(boolean muted) {
         this.muted = muted;
     }
@@ -215,6 +238,13 @@ public class GameView {
         scoreLabel.setStyle(fullScreen ? "-fx-font-size: 20;" : "");
     }
 
+    /**
+     * Clears the canvas and draws the coin, the snake, then the walls and obstacles.
+     *
+     * @param coin     the coin
+     * @param snake    the snake
+     * @param obstacle the walls and obstacles
+     */
     private void drawBoard(Coin coin, Snake snake, Obstacle obstacle) {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
@@ -255,6 +285,8 @@ public class GameView {
     /**
      * Draws the tail, body parts and head. Each part's sprite and rotation come from the cells
      * on either side of it ({@link SnakeShape}), so nothing about past turns is stored.
+     *
+     * @param snake the snake to draw
      */
     private void drawSnake(Snake snake) {
         int w = game.getWidth();
@@ -279,6 +311,13 @@ public class GameView {
         drawPart(sprites.head, snake.getHead(), snake.getHeading().degrees());
     }
 
+    /**
+     * Draws one snake sprite into a cell.
+     *
+     * @param image   the sprite
+     * @param cell    the cell
+     * @param degrees clockwise rotation
+     */
     private void drawPart(Image image, Point cell, int degrees) {
         double size = spriteSize(game.getCellSize(), fullScale);
         sprites.drawRotated(gc, image,
