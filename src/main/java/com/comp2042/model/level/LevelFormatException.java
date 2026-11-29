@@ -8,7 +8,11 @@ package com.comp2042.model.level;
  */
 public class LevelFormatException extends Exception {
 
-    /** @param message what is wrong and where */
+    /**
+     * Creates the exception.
+     *
+     * @param message what is wrong and where
+     */
     public LevelFormatException(String message) {
         super(message);
     }

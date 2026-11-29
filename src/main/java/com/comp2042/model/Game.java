@@ -23,6 +23,8 @@ public class Game {
     private int scorePoints;
 
     /**
+     * Creates a game with no score yet.
+     *
      * @param width      board width in cells
      * @param height     board height in cells
      * @param powerUp    true if power-up coins can spawn
@@ -37,7 +39,11 @@ public class Game {
         this.cellSize = height > LARGE_BOARD_HEIGHT ? 10 : 20;
     }
 
-    /** @return true once every free cell has been eaten */
+    /**
+     * Tells whether every free cell has been eaten.
+     *
+     * @return true once every free cell has been eaten
+     */
     public boolean gameWon() {
         return coinsEaten == coinsToWin;
     }
@@ -56,10 +62,20 @@ public class Game {
         this.coinsToWin -= cells;
     }
 
+    /**
+     * Returns the board width.
+     *
+     * @return board width in cells
+     */
     public int getWidth() {
         return width;
     }
 
+    /**
+     * Returns the board height.
+     *
+     * @return board height in cells
+     */
     public int getHeight() {
         return height;
     }
@@ -85,36 +101,65 @@ public class Game {
         coinsToWin = width * height - START_LENGTH - wallCells;
     }
 
-    /** @return the side of one cell in pixels when windowed */
+    /**
+     * Returns the side of one cell in pixels when windowed.
+     *
+     * @return the side of one cell in pixels when windowed
+     */
     public double getCellSize() {
         return cellSize;
     }
 
-    /** @param points points to add to the score */
+    /**
+     * Adds points to the score.
+     *
+     * @param points points to add to the score
+     */
     public void addPoints(int points) {
         scorePoints += points;
     }
 
-    /** @return the score shown to the player */
+    /**
+     * Returns the score shown to the player.
+     *
+     * @return the score shown to the player
+     */
     public int getScorePoints() {
         return scorePoints;
     }
 
-    /** @return true if power-up coins can spawn */
+    /**
+     * Tells whether power-up coins can spawn.
+     *
+     * @return true if power-up coins can spawn
+     */
     public boolean isPowerUp() {
         return powerUp;
     }
 
-    /** @return moves per second */
+    /**
+     * Returns moves per second.
+     *
+     * @return moves per second
+     */
     public double getSpeed() {
         return difficulty.speed();
     }
 
-    /** @return true if the board edges wrap around instead of being walls */
+    /**
+     * Tells whether the board edges wrap around instead of being walls.
+     *
+     * @return true if the board edges wrap around instead of being walls
+     */
     public boolean wrapsAround() {
         return difficulty.wrapsAround();
     }
 
+    /**
+     * Returns the difficulty.
+     *
+     * @return the difficulty this game is played at
+     */
     public Difficulty getDifficulty() {
         return difficulty;
     }

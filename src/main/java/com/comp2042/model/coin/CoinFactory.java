@@ -21,10 +21,16 @@ public class CoinFactory {
 
     /** One row of the spawn table: how likely a coin is, and how to make it. */
     private static final class Spawn {
+        /** How many of the table's rolls give this coin. */
         final int weight;
         final Function<Point, Coin> make;
         final boolean onlyOnEmptyBoard;
 
+        /**
+         * @param weight           how many of the table's rolls give this coin
+         * @param make             builds the coin on a cell
+         * @param onlyOnEmptyBoard true if the coin may only spawn while no obstacles were added
+         */
         Spawn(int weight, Function<Point, Coin> make, boolean onlyOnEmptyBoard) {
             this.weight = weight;
             this.make = make;
@@ -51,6 +57,8 @@ public class CoinFactory {
     private final Random rnd;
 
     /**
+     * Creates a factory.
+     *
      * @param powerUps false to only ever spawn red coins
      * @param rnd      random generator (tests pass a seeded one)
      */
@@ -82,6 +90,9 @@ public class CoinFactory {
     /**
      * Makes a red coin on a random free cell (the first coin of a round is always red).
      *
+     * @param width    board width in cells
+     * @param height   board height in cells
+     * @param occupied cells the coin must not be on
      * @return the coin, or null if there is no free cell
      */
     public Coin red(int width, int height, Collection<Point> occupied) {
@@ -92,6 +103,9 @@ public class CoinFactory {
     /**
      * Picks a cell that is not occupied, every free cell equally likely.
      *
+     * @param width    board width in cells
+     * @param height   board height in cells
+     * @param occupied cells that are taken
      * @return a free cell, or null if the board is full
      */
     Point freeCell(int width, int height, Collection<Point> occupied) {

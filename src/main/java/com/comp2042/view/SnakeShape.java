@@ -17,6 +17,7 @@ import java.util.Set;
  */
 final class SnakeShape {
 
+    /** Not used: every method is static. */
     private SnakeShape() {
     }
 
@@ -38,7 +39,9 @@ final class SnakeShape {
      * Rotation of the tail sprite: it points at the part in front of it.
      *
      * @param tail the tail's cell
-     * @param next the cell of the part in front of the tail (the head if the body is one part)
+     * @param next   the cell of the part in front of the tail (the head if the body is one part)
+     * @param width  board width in cells
+     * @param height board height in cells
      * @return clockwise rotation in degrees
      */
     static int tailAngle(Point tail, Point next, int width, int height) {
@@ -52,6 +55,8 @@ final class SnakeShape {
      * @param towardTail the neighbour on the tail side
      * @param part       the part itself
      * @param towardHead the neighbour on the head side
+     * @param width      board width in cells
+     * @param height     board height in cells
      * @return true if the part is drawn with the turn sprite
      */
     static boolean isTurn(Point towardTail, Point part, Point towardHead, int width, int height) {
@@ -63,6 +68,10 @@ final class SnakeShape {
     /**
      * Rotation of a straight body sprite: the sprite is vertical when unrotated.
      *
+     * @param towardTail the neighbour on the tail side
+     * @param part       the part itself
+     * @param width      board width in cells
+     * @param height     board height in cells
      * @return 0 for a vertical part, 270 for a horizontal one
      */
     static int bodyAngle(Point towardTail, Point part, int width, int height) {
@@ -75,6 +84,11 @@ final class SnakeShape {
      * Rotation of the turn sprite. Unrotated, the sprite joins the cell below (DOWN) to the
      * cell on the left (LEFT); each 90 degrees clockwise moves both joins round by one side.
      *
+     * @param towardTail the neighbour on the tail side
+     * @param part       the bend itself
+     * @param towardHead the neighbour on the head side
+     * @param width      board width in cells
+     * @param height     board height in cells
      * @return clockwise rotation in degrees
      */
     static int turnAngle(Point towardTail, Point part, Point towardHead, int width, int height) {

@@ -7,10 +7,18 @@ package com.comp2042.model.coin;
  */
 public interface CoinEffects {
 
-    /** @param points points to add to the score */
+    /**
+     * Adds points to the score.
+     *
+     * @param points points to add to the score
+     */
     void addPoints(int points);
 
-    /** @param bonus moves per second added to the difficulty's speed until the next coin */
+    /**
+     * Speeds the snake up.
+     *
+     * @param bonus moves per second added to the difficulty's speed until the next coin
+     */
     void boostSpeed(double bonus);
 
     /** Lets the snake pass through the walls until the next coin. */

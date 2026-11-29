@@ -76,7 +76,11 @@ public class Snake {
         }
     }
 
-    /** Puts the head back and drops the body part {@link #move} added: the snake dies where it was. */
+    /**
+     * Puts the head back and drops the body part {@link #move} added: the snake dies where it was.
+     *
+     * @param previous the head's cell before the move
+     */
     private void undoMove(Point previous) {
         head.setLocation(previous);
         body.remove(body.size() - 1);
@@ -124,31 +128,56 @@ public class Snake {
         }
     }
 
+    /**
+     * Tells whether the head has left the board.
+     *
+     * @return true if the head is outside the board
+     */
     private boolean isOffBoard() {
         return head.x < 0 || head.y < 0 || head.x >= width || head.y >= height;
     }
 
-    /** @return a copy of the body parts, tail first */
+    /**
+     * Returns a copy of the body parts, tail first.
+     *
+     * @return a copy of the body parts, tail first
+     */
     public List<Point> getBody() {
         return new ArrayList<>(body);
     }
 
-    /** @return a copy of the head's cell */
+    /**
+     * Returns a copy of the head's cell.
+     *
+     * @return a copy of the head's cell
+     */
     public Point getHead() {
         return new Point(head);
     }
 
-    /** @return true once the snake has hit a wall, an obstacle or itself */
+    /**
+     * Tells whether the snake has hit a wall, an obstacle or itself.
+     *
+     * @return true once the snake has hit a wall, an obstacle or itself
+     */
     public boolean isDead() {
         return dead;
     }
 
-    /** @param ignore true to let the snake pass through walls (blue coin) */
+    /**
+     * Lets the snake pass through the walls, or stops it.
+     *
+     * @param ignore true to let the snake pass through walls (blue coin)
+     */
     public void ignoreBorders(boolean ignore) {
         ignoreBorders = ignore;
     }
 
-    /** @return the direction of the last move (LEFT before the first move) */
+    /**
+     * Returns the direction of the last move (LEFT before the first move).
+     *
+     * @return the direction of the last move (LEFT before the first move)
+     */
     public Direction getHeading() {
         return heading;
     }

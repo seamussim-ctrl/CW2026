@@ -37,11 +37,16 @@ public class HighScores {
         load();
     }
 
-    /** @return the scores kept in {@code <home>/.snake-cw2026/highscores.properties} */
+    /**
+     * Returns the scores kept in {@code <home>/.snake-cw2026/highscores.properties}.
+     *
+     * @return the scores kept in {@code <home>/.snake-cw2026/highscores.properties}
+     */
     public static HighScores inUserHome() {
         return new HighScores(Paths.get(System.getProperty("user.home"), FOLDER, FILE));
     }
 
+    /** Reads the file into memory; a missing or damaged file leaves no scores. */
     private void load() {
         if (!Files.isRegularFile(file)) {
             return;
@@ -55,6 +60,8 @@ public class HighScores {
     }
 
     /**
+     * Returns the best score for a kind of game.
+     *
      * @param key which kind of game, from {@link GameSettings#scoreKey()}
      * @return the best score for it, 0 if none (or if the saved value is not a number)
      */
@@ -82,6 +89,7 @@ public class HighScores {
         return true;
     }
 
+    /** Writes the scores to the file; a failure is reported but not thrown. */
     private void save() {
         try {
             Files.createDirectories(file.getParent());

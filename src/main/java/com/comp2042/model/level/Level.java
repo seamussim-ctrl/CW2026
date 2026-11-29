@@ -27,12 +27,18 @@ public record Level(String name, int target, Set<Point> walls) {
         walls = Set.copyOf(new HashSet<>(walls));
     }
 
-    /** @return true if the level never ends by target (only by filling the board) */
+    /**
+     * Tells whether the level never ends by target (only by filling the board).
+     *
+     * @return true if the level never ends by target (only by filling the board)
+     */
     public boolean isEndless() {
         return target == 0;
     }
 
     /**
+     * Tells whether the level is finished.
+     *
      * @param coinsEaten coins eaten on this level so far
      * @return true once the target is reached (never for an endless level)
      */

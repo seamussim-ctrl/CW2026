@@ -15,19 +15,36 @@ import java.awt.Point;
 public abstract class Coin {
     private final Point pos;
 
-    /** @param pos the cell the coin sits on */
+    /**
+     * Places a coin; only subclasses create coins.
+     *
+     * @param pos the cell the coin sits on
+     */
     protected Coin(Point pos) {
         this.pos = new Point(pos);
     }
 
+    /**
+     * Returns the coin's cell.
+     *
+     * @return a copy of the coin's cell
+     */
     public Point getPos() {
         return new Point(pos);
     }
 
-    /** @return points added to the score when the coin is eaten */
+    /**
+     * Returns points added to the score when the coin is eaten.
+     *
+     * @return points added to the score when the coin is eaten
+     */
     public abstract int getPoints();
 
-    /** @return the name of this coin's sprite; the view loads {@code <name>.png} */
+    /**
+     * Returns the name of this coin's sprite; the view loads {@code <name>.png}.
+     *
+     * @return the name of this coin's sprite; the view loads {@code <name>.png}
+     */
     public abstract String spriteName();
 
     /**

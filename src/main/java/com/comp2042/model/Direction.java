@@ -9,37 +9,62 @@ import java.awt.Point;
  * longer depends on JavaFX key codes.
  */
 public enum Direction {
+    /** Towards row 0. */
     UP(0, -1, 0),
+    /** Towards the last column. */
     RIGHT(1, 0, 90),
+    /** Towards the last row. */
     DOWN(0, 1, 180),
+    /** Towards column 0. */
     LEFT(-1, 0, 270);
 
     private final int dx;
     private final int dy;
     private final int degrees;
 
+    /**
+     * @param dx      step along x
+     * @param dy      step along y
+     * @param degrees sprite rotation
+     */
     Direction(int dx, int dy, int degrees) {
         this.dx = dx;
         this.dy = dy;
         this.degrees = degrees;
     }
 
-    /** @return how far one step moves along x (-1, 0 or 1) */
+    /**
+     * Returns how far one step moves along x (-1, 0 or 1).
+     *
+     * @return how far one step moves along x (-1, 0 or 1)
+     */
     public int dx() {
         return dx;
     }
 
-    /** @return how far one step moves along y (-1, 0 or 1; y grows downwards) */
+    /**
+     * Returns how far one step moves along y (-1, 0 or 1; y grows downwards).
+     *
+     * @return how far one step moves along y (-1, 0 or 1; y grows downwards)
+     */
     public int dy() {
         return dy;
     }
 
-    /** @return the clockwise rotation, in degrees, of a sprite that faces up when unrotated */
+    /**
+     * Returns the clockwise rotation, in degrees, of a sprite that faces up when unrotated.
+     *
+     * @return the clockwise rotation, in degrees, of a sprite that faces up when unrotated
+     */
     public int degrees() {
         return degrees;
     }
 
-    /** @return the direction pointing the other way */
+    /**
+     * Returns the direction pointing the other way.
+     *
+     * @return the direction pointing the other way
+     */
     public Direction opposite() {
         switch (this) {
             case UP:
@@ -74,7 +99,13 @@ public enum Direction {
         return null;
     }
 
-    /** Turns a difference of {@code size - 1} (a wrap across the edge) into a step of 1. */
+    /**
+     * Turns a difference of {@code size - 1} (a wrap across the edge) into a step of 1.
+     *
+     * @param delta difference between two cells along one axis
+     * @param size  board size along that axis
+     * @return the difference, with a wrap counted as one step
+     */
     private static int wrapDelta(int delta, int size) {
         if (delta == size - 1) {
             return -1;

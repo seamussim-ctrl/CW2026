@@ -26,6 +26,8 @@ public class Obstacle {
     private final Random rnd;
 
     /**
+     * Creates an empty obstacle set.
+     *
      * @param width  board width in cells
      * @param height board height in cells
      */
@@ -85,6 +87,8 @@ public class Obstacle {
     }
 
     /**
+     * Tells whether a cell is a level wall.
+     *
      * @param cell a cell on the board
      * @return true if the cell is one of the level's walls (drawn differently from obstacles)
      */
@@ -92,12 +96,20 @@ public class Obstacle {
         return walls.contains(cell);
     }
 
-    /** @return true if a silver coin has added obstacles on top of the walls */
+    /**
+     * Tells whether a silver coin has added obstacles on top of the walls.
+     *
+     * @return true if a silver coin has added obstacles on top of the walls
+     */
     public boolean hasPlacedObstacles() {
         return obstacles.size() > walls.size();
     }
 
-    /** @return every blocked cell, walls included (the list itself, so tests can place obstacles by hand) */
+    /**
+     * Returns every blocked cell, walls included (the list itself, so tests can place obstacles by hand).
+     *
+     * @return every blocked cell, walls included (the list itself, so tests can place obstacles by hand)
+     */
     public List<Point> getObstacles() {
         return obstacles;
     }

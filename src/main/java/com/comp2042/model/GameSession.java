@@ -146,7 +146,11 @@ public class GameSession {
         listeners.add(listener);
     }
 
-    /** Changes the state and tells the listeners, if it really changed. */
+    /**
+     * Changes the state and tells the listeners, if it really changed.
+     *
+     * @param newState the state to move to
+     */
     private void setState(GameState newState) {
         if (newState != state) {
             state = newState;
@@ -194,7 +198,11 @@ public class GameSession {
         direction = snake.getHeading();
     }
 
-    /** @return true if this game is in Flip mode */
+    /**
+     * Tells whether this game is in Flip mode.
+     *
+     * @return true if this game is in Flip mode
+     */
     public boolean isFlipOnEat() {
         return flipOnEat;
     }
@@ -228,7 +236,11 @@ public class GameSession {
         }
     }
 
-    /** @return every cell the snake or an obstacle is on */
+    /**
+     * Returns every cell the snake or an obstacle is on.
+     *
+     * @return every cell the snake or an obstacle is on
+     */
     private List<Point> occupiedCells() {
         List<Point> cells = snake.getBody();
         cells.add(snake.getHead());
@@ -273,46 +285,92 @@ public class GameSession {
         this.coin = coin;
     }
 
-    /** @return moves per second right now: the difficulty's speed plus any rainbow bonus */
+    /**
+     * Returns moves per second right now: the difficulty's speed plus any rainbow bonus.
+     *
+     * @return moves per second right now: the difficulty's speed plus any rainbow bonus
+     */
     public double currentSpeed() {
         return game.getSpeed() + speedBonus;
     }
 
-    /** @return the level being played */
+    /**
+     * Returns the level being played.
+     *
+     * @return the level being played
+     */
     public Level getLevel() {
         return levels.get(levelIndex);
     }
 
-    /** @return the level's position in this game, from 1 */
+    /**
+     * Returns the level's position in this game, from 1.
+     *
+     * @return the level's position in this game, from 1
+     */
     public int getLevelNumber() {
         return levelIndex + 1;
     }
 
-    /** @return coins eaten on the current level */
+    /**
+     * Returns coins eaten on the current level.
+     *
+     * @return coins eaten on the current level
+     */
     public int getCoinsThisLevel() {
         return coinsThisLevel;
     }
 
+    /**
+     * Returns the state.
+     *
+     * @return the stage the game is in
+     */
     public GameState getState() {
         return state;
     }
 
+    /**
+     * Returns the direction for the next move.
+     *
+     * @return the direction the snake moves in on the next tick
+     */
     public Direction getDirection() {
         return direction;
     }
 
+    /**
+     * Returns the snake.
+     *
+     * @return the snake (a new one each level and reset)
+     */
     public Snake getSnake() {
         return snake;
     }
 
+    /**
+     * Returns the coin on the board.
+     *
+     * @return the coin to eat next
+     */
     public Coin getCoin() {
         return coin;
     }
 
+    /**
+     * Returns the walls and obstacles.
+     *
+     * @return the blocked cells
+     */
     public Obstacle getObstacle() {
         return obstacle;
     }
 
+    /**
+     * Returns the game's settings and score.
+     *
+     * @return the game
+     */
     public Game getGame() {
         return game;
     }
