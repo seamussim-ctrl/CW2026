@@ -16,8 +16,9 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 /**
- * Runs a game window: a Timeline calls {@link GameSession#tick()} at the snake's speed and
- * redraws, and key presses are turned into session calls (arrows steer, P pauses or carries on,
+ * Runs a game window: a Timeline redraws at a steady {@link #FPS} frames per second and calls
+ * {@link GameSession#tick()} whenever enough time has passed for the snake's next move, and key
+ * presses are turned into session calls (arrows steer, P pauses or carries on,
  * M mutes, TAB restarts, +/- switch fullscreen, ESC goes back to the menu). It listens to the
  * session to play the coin sound.
  */
@@ -31,8 +32,14 @@ public class GameController {
     private final Sounds sounds;
     /** True once this game's score has been recorded, so it is recorded only once. */
     private boolean scoreRecorded = false;
-    /** The game loop: one {@link #step()} per beat. Its rate is the snake's speed in moves per second. */
+    /** Frames drawn per second. The snake still moves at its own speed, which is never above this. */
+    public static final double FPS = 24;
+    /** Seconds between two frames. */
+    private static final double FRAME_SECONDS = 1 / FPS;
+    /** The game loop: one {@link #frame()} every {@link #FRAME_SECONDS}, at a fixed rate. */
     private final Timeline animation;
+    /** Seconds of game time since the snake last moved; a move happens each time it reaches one beat. */
+    private double sinceLastMove = 0;
 
     /**
      * Wires a game window: the loop, the keys, the coin sound.
@@ -60,15 +67,21 @@ public class GameController {
                 sounds.coin();
             }
         });
-        animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> step()));
+        // A fixed frame rate instead of changing the Timeline's rate on every speed change:
+        // setRate() on a running Timeline re-times the current cycle, which made moves uneven.
+        animation = new Timeline(new KeyFrame(Duration.seconds(FRAME_SECONDS), event -> frame()));
         animation.setCycleCount(Animation.INDEFINITE);
-        animation.setRate(session.currentSpeed());
     }
 
-    /** One beat of the game loop: move, pick up any speed change, redraw. */
-    private void step() {
-        session.tick();
-        animation.setRate(session.currentSpeed());
+    /** One frame: make the moves that are due at the snake's current speed, then redraw. */
+    private void frame() {
+        sinceLastMove += FRAME_SECONDS;
+        double beat = 1 / session.currentSpeed();
+        while (sinceLastMove >= beat) {
+            sinceLastMove -= beat;
+            session.tick();
+            beat = 1 / session.currentSpeed(); // a rainbow coin may have just changed the speed
+        }
         recordScoreIfFinished();
         gameView.render(session);
     }
@@ -114,7 +127,7 @@ public class GameController {
             session.reset();
             scoreRecorded = false;
             gameView.showBest(highScores.best(scoreKey), false);
-            animation.setRate(session.currentSpeed());
+            sinceLastMove = 0;
         }
 
         if (isZoomInKey(event.getCode())) {
