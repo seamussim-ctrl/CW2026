@@ -140,7 +140,7 @@ public class GameController {
      * @param code the key that was pressed
      * @return true for "+": the +/= key (EQUALS, PLUS on some layouts) or the number pad's ADD
      */
-    static boolean isZoomInKey(KeyCode code) {
+    public static boolean isZoomInKey(KeyCode code) {
         return code == KeyCode.PLUS || code == KeyCode.EQUALS || code == KeyCode.ADD;
     }
 
@@ -150,7 +150,7 @@ public class GameController {
      * @param code the key that was pressed
      * @return true for "-": the main minus key or the number pad's SUBTRACT
      */
-    static boolean isZoomOutKey(KeyCode code) {
+    public static boolean isZoomOutKey(KeyCode code) {
         return code == KeyCode.MINUS || code == KeyCode.SUBTRACT;
     }
 

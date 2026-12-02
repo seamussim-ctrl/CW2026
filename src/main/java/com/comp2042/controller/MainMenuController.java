@@ -211,5 +211,9 @@ public class MainMenuController {
                 highScores, settings.scoreKey(), sounds);
         gameScene.setOnKeyPressed(controller::handle);
         controller.start();
+        if (viewManager.isFullScreen()) {
+            // the player chose fullscreen on the menu (or in the last game), so keep it (B15)
+            gameView.setFullscreen(true, gameStage);
+        }
     }
 }
