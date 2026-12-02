@@ -18,8 +18,14 @@ public class ClipSounds implements Sounds {
     private final AudioClip coinClip = load(COIN);
     private boolean muted = false;
 
-    /** Loads the sounds; sound starts switched on. */
+    /**
+     * Loads the sounds; sound starts switched on. The coin clip is played once silently, because
+     * the first play of an AudioClip starts the audio system and froze the game on the first coin.
+     */
     public ClipSounds() {
+        if (coinClip != null) {
+            coinClip.play(0);
+        }
     }
 
     /**

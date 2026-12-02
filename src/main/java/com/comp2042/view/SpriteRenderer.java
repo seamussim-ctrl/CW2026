@@ -26,10 +26,19 @@ class SpriteRenderer {
     /** Sprite for the tail. */
     final Image tail = load("snaketail");
 
+    /** Every coin's {@code spriteName()}, loaded up front. */
+    private static final String[] COIN_SPRITES = {"goldcoin", "silvercoin", "bluecoin", "redcoin", "rainbowcoin"};
+
     private final Map<String, Image> coins = new HashMap<>();
 
-    /** Loads the snake sprites; coin sprites are loaded when first drawn. */
+    /**
+     * Loads the snake and coin sprites. Coins used to be loaded the first time one appeared,
+     * which read and decoded a PNG in the middle of a frame and made the game stutter.
+     */
     SpriteRenderer() {
+        for (String name : COIN_SPRITES) {
+            coins.put(name, load(name));
+        }
     }
 
     /**
@@ -43,7 +52,7 @@ class SpriteRenderer {
     }
 
     /**
-     * Gets a coin's image, loading it the first time it is needed.
+     * Gets a coin's image (loaded up front; any other name is loaded the first time it is needed).
      *
      * @param spriteName the coin's {@code spriteName()}, e.g. "goldcoin"
      * @return the image
