@@ -1,9 +1,4 @@
-@font-face {
-    src: url("res/SFPixelateShaded-Bold.ttf");
-}
-@font-face {
-    src: url("res/SFPixelate.ttf");
-}
+/* The pixel fonts are loaded in code by com.comp2042.view.PixelFonts (B17). */
 
 .root {
     -fx-background-color: White;
