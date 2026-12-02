@@ -8,7 +8,7 @@ https://github.com/seamussim-ctrl/CW2026
 2. From the project folder, run the game:
    - Windows: `mvnw.cmd clean javafx:run`
    - macOS / Linux: `./mvnw clean javafx:run`
-3. Run the unit tests: `mvnw.cmd test` (or `./mvnw test`). 189 JUnit 5 tests; a coverage report is written to `target/site/jacoco/index.html`.
+3. Run the unit tests: `mvnw.cmd test` (or `./mvnw test`). 194 JUnit 5 tests; a coverage report is written to `target/site/jacoco/index.html`.
 4. Build a runnable jar with JavaFX bundled: `mvnw.cmd clean package`, which gives `target/snake-javafx.jar`.
 5. In IntelliJ: open the folder as a Maven project and run `com.comp2042.app.Launcher` (or `Main`).
    The jar runs with `java -jar target/snake-javafx.jar`.
@@ -43,6 +43,9 @@ Each bug has its own `fix/...` branch and pull request: a failing JUnit test fir
 | B12 | Dead code: coin sound never played, unused fields, methods, parameters and images | many | deleted, or made to work (the coin sound) |
 | B13 | The score was drawn over the bottom rows, so it could hide a coin | `GameView` | the score has its own bar under the board |
 | B14 | The packaged jar did not start ("JavaFX runtime components are missing") | `pom.xml`, `Launcher` | the jar's main class is `Launcher`, which is not an `Application` |
+| B15 | The menu's hint said "+/- fullscreen" but the menu ignored those keys, and fullscreen was lost between the menu and a game | `ViewManager` | the menu handles +/-, scales up to fit the screen, and the choice carries into new games and back |
+| B16 | The snake moved at uneven gaps and the game froze briefly on the first coin | `GameController`, `SpriteRenderer`, `ClipSounds` | fixed 24 FPS loop that moves the snake once per beat (no `setRate` on a running Timeline); coin sprites loaded up front; audio warmed up with a silent play |
+| B17 | The pixel font did not load when the project's folder name had a space, so the menu used the system font | `styling.css`, `PixelFonts` | fonts loaded from the classpath in code instead of CSS `@font-face` |
 
 ### Refactoring
 | Change | Where | Why (principle / pattern) |
@@ -98,16 +101,17 @@ Each bug has its own `fix/...` branch and pull request: a failing JUnit test fir
 | `SpriteRenderer` | `view` | loads sprites and draws them rotated |
 | `SnakeShape` | `view` | which sprite and rotation each snake part uses, from its neighbours |
 | `Sounds`, `ClipSounds` | `view` | sound interface and its JavaFX `AudioClip` implementation |
+| `PixelFonts` | `view` | loads the pixel fonts from the classpath at startup (B17) |
 
-Tests: `src/test/java/com/comp2042/**` (23 test classes) plus `FxToolkit`, which starts JavaFX once for the controller tests.
+Tests: `src/test/java/com/comp2042/**` (25 test classes) plus `FxToolkit`, which starts JavaFX once for the controller tests.
 
 ## Modified Java Classes
 | Class | Now in | Changes and why |
 |---|---|---|
 | `Main` | `app` | passes its own Stage to `ViewManager`; static `getViewManager()` removed (global state) |
-| `ViewManager` | `app` | uses the Stage JavaFX starts with; `showMainMenu`, `showGame`, `backToMenu`; supplies itself to the menu controller |
+| `ViewManager` | `app` | uses the Stage JavaFX starts with; `showMainMenu`, `showGame`, `backToMenu`; supplies itself to the menu controller; fullscreen on the menu and remembered across games (B15) |
 | `MainMenuController` | `controller` | reads the menu options instead of constants; builds `GameSettings` and starts a `GameSession` |
-| `GameController` | `controller` | only maps keys to session calls and runs the Timeline; game logic moved to `GameSession`; records high scores; plays sounds through a listener |
+| `GameController` | `controller` | only maps keys to session calls and runs a fixed-rate Timeline that ticks the session once per beat (B16); game logic moved to `GameSession`; records high scores; plays sounds through a listener |
 | `GameView` | `view` | private fields, own layout with a score bar; draws from `GameSession`; sprites from `SnakeShape`; walls, pause and ready messages |
 | `Game` | `model` | `Difficulty` enum, winning-score fixes (B6, B7), per-level target, clearer names |
 | `Snake` | `model` | `move(Direction)`, collision fixes (B3, B4), fatal moves undone, `reverse()` for Flip; no JavaFX |
@@ -119,4 +123,5 @@ Tests: `src/test/java/com/comp2042/**` (23 test classes) plus `FxToolkit`, which
 - `Snake` and `Coin` created JavaFX images in their field initialisers, so even model tests needed the JavaFX toolkit running. The model/view split removed this; only controller tests still start JavaFX.
 - Moving the game loop out of the Timeline showed that a won game kept moving, and that a snake dying at a wall left a duplicate body cell. Both are fixed in `GameSession` / `Snake.move`.
 - Walls and silver-coin obstacles at first shared one list, so walls blocked the silver coin and counted towards the winning target. They are now kept apart in `Obstacle`.
+- Fonts set in CSS with `@font-face` failed silently when the project path had a space (B17), and the game only showed it as a plainer font; loading them in code fixed it.
 - Labels drawn over the board became hard to read over walls and hid coins in the bottom row, so the score moved into its own bar.
