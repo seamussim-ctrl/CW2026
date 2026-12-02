@@ -1,5 +1,6 @@
 package com.comp2042.app;
 
+import com.comp2042.view.PixelFonts;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -11,12 +12,13 @@ public class Main extends Application {
     }
 
     /**
-     * Shows the main menu in the window JavaFX gives the application.
+     * Loads the pixel fonts, then shows the main menu in the window JavaFX gives the application.
      *
      * @param primaryStage the application's first window
      */
     @Override
     public void start(Stage primaryStage) {
+        PixelFonts.load();
         new ViewManager(primaryStage).showMainMenu();
     }
 
